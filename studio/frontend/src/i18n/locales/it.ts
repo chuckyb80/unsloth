@@ -52,12 +52,17 @@ export const it = {
       recipes: "Ricette",
       images: "Immagini",
       video: "Video",
+      audio: "Audio",
+      trainChecking: "Verifica del supporto all'addestramento su questa macchina...",
+      videoChecking: "Verifica del supporto video su questa macchina...",
       more: "Altro",
       customizeSidebar: "Personalizza la barra laterale",
       newBadge: "Novità",
       export: "Esporta",
       recents: "Recenti",
       noChatsYet: "Ancora nessuna chat",
+      showMore: "Mostra altro",
+      showLess: "Mostra meno",
       settings: "Impostazioni",
       api: "API",
       lightMode: "Tema chiaro",
@@ -71,6 +76,44 @@ export const it = {
       title: "Pagina non trovata",
       description: "{path} non esiste.",
       backToChat: "Torna alla chat",
+    },
+    selection: {
+      pinProjects: "Fissa i progetti",
+      unpinProjects: "Rimuovi i progetti fissati",
+      deleteProjects: "Elimina i progetti",
+      deleteProjectsTitle: "Elimina i progetti",
+      deleteProjectsDescription:
+        "Eliminare {count} progetti? Le loro chat vengono eliminate definitivamente.",
+      deleteProjectsFilesDescription:
+        "La cartella dello spazio di lavoro di ogni progetto viene rimossa dal disco.",
+      countSelected: "{count} selezionate",
+      pinChats: "Fissa le chat",
+      unpinChats: "Rimuovi le chat fissate",
+      archiveChats: "Archivia le chat",
+      markUnread: "Segna come non letta",
+      deleteChats: "Elimina le chat",
+      deleteTitle: "Elimina le chat",
+      deleteDescription: "Eliminare {count} chat? L'operazione non è reversibile.",
+      deleteFilesDescription:
+        "La cartella sandbox di ogni chat viene rimossa dal disco. I file scritti dentro un progetto restano nello spazio di lavoro di quel progetto.",
+      deleteFilesLabel: "Elimina i file e la cartella sandbox",
+      deleteChatFilesDescription:
+        "La cartella sandbox di questa chat viene rimossa dal disco. I file scritti all'interno di un progetto restano nello spazio di lavoro del progetto.",
+    },
+    organize: {
+      sidebarHeading: "Organizza la barra laterale",
+      byProject: "Per progetto",
+      inOneList: "In un solo elenco",
+      sortChatsBy: "Ordina le chat per",
+      sortPinnedBy: "Ordina i fissati per",
+      priority: "Priorità",
+      lastUpdated: "Ultimo aggiornamento",
+      manualOrder: "Ordine manuale",
+      moveUp: "Sposta su",
+      moveDown: "Sposta giù",
+      organizeChats: "Organizza le chat",
+      organizeProjects: "Organizza i progetti",
+      sortPinnedChats: "Ordina le chat fissate",
     },
     dialog: {
       deleteChat: {
@@ -107,6 +150,8 @@ export const it = {
       closeAriaLabel: "Chiudi le impostazioni",
       searchPlaceholder: "Cerca nelle impostazioni…",
       searchNoResults: "Nessuna impostazione trovata.",
+      panelFailed: "Non è stato possibile caricare questa sezione.",
+      panelReload: "Ricarica",
     },
     tabs: {
       general: "Generali",
@@ -118,8 +163,266 @@ export const it = {
       connections: "Connessioni",
       data: "Dati",
       apiKeys: "API",
+      remoteLan: "Remoto e LAN",
       agents: "Agenti",
+      debugging: "Log",
       about: "Informazioni",
+      keyboardShortcuts: "Scorciatoie",
+    },
+    keyboardShortcuts: {
+      title: "Scorciatoie da tastiera",
+      description:
+        "Modifica una scorciatoia, oppure cancellala per liberare la combinazione per il browser o il sistema.",
+      searchPlaceholder: "Cerca scorciatoie…",
+      noResults: "Nessuna scorciatoia corrisponde alla ricerca.",
+      unassigned: "Non assegnata",
+      recording: "Premi i tasti…",
+      recordingHint: "Premi la nuova combinazione, o Esc per annullare.",
+      needsModifier: "Aggiungi ⌘, Ctrl o Alt. Un tasto singolo intercetterebbe la digitazione.",
+      conflict: "Usata anche da un'altra scorciatoia",
+      conflictShadowed: "Un'altra scorciatoia usa questa combinazione e viene eseguita al suo posto",
+      edit: "Cambia scorciatoia",
+      clear: "Rimuovi scorciatoia",
+      reset: "Ripristina il valore predefinito",
+      resetAll: "Ripristina tutto",
+      primarySlot: "Scorciatoia",
+      alternateSlot: "Scorciatoia alternativa",
+      browserReserved:
+        "Il browser potrebbe riservare questa combinazione per sé. Nell’app desktop funziona.",
+      actions: {
+        openSettings: {
+          label: "Apri le impostazioni",
+          description: "Apri la finestra delle impostazioni",
+        },
+        openKeyboardShortcuts: {
+          label: "Scorciatoie da tastiera",
+          description: "Apri questo elenco di scorciatoie",
+        },
+        searchChats: {
+          label: "Cerca nelle chat",
+          description: "Apri la ricerca delle chat",
+        },
+        openMcpServers: {
+          label: "Server MCP",
+          description: "Configura i server MCP per questa chat",
+        },
+        logOut: {
+          label: "Esci",
+          description: "Esci da Unsloth",
+        },
+        approveToolRequest: {
+          label: "Approva la richiesta",
+          description: "Consenti la chiamata allo strumento in attesa",
+        },
+        declineToolRequest: {
+          label: "Rifiuta la richiesta",
+          description: "Nega la chiamata allo strumento in attesa",
+        },
+        newChat: {
+          label: "Nuova chat",
+          description: "Avvia una nuova chat",
+        },
+        newTemporaryChat: {
+          label: "Nuova chat temporanea",
+          description: "Avvia una chat che non viene salvata nella cronologia",
+        },
+        newStandaloneChat: {
+          label: "Nuova chat autonoma",
+          description: "Avvia una chat fuori da qualsiasi progetto",
+        },
+        archiveChat: {
+          label: "Archivia chat",
+          description: "Archivia le chat selezionate, o quella corrente",
+        },
+        markChatUnread: {
+          label: "Segna come non letta",
+          description: "Segna come non lette le chat selezionate, o quella corrente",
+        },
+        togglePinChat: {
+          label: "Fissa/sblocca",
+          description: "Fissa o sblocca le chat selezionate, o quella corrente",
+        },
+        selectAllChats: {
+          label: "Seleziona tutte le chat",
+          description: "Seleziona tutte le chat nella barra laterale",
+        },
+        clearChatSelection: {
+          label: "Annulla selezione",
+          description: "Deseleziona le chat scelte. Anche Esc le annulla",
+        },
+        deleteSelectedChats: {
+          label: "Elimina le chat selezionate",
+          description: "Elimina tutte le chat selezionate",
+        },
+        nextRecentlyViewedChat: {
+          label: "Chat vista successiva",
+          description: "Avanza tra le chat viste di recente",
+        },
+        previousRecentlyViewedChat: {
+          label: "Chat vista precedente",
+          description: "Torna indietro tra le chat viste di recente",
+        },
+        nextChat: {
+          label: "Chat successiva",
+          description: "Passa alla chat successiva nella barra laterale",
+        },
+        previousChat: {
+          label: "Chat precedente",
+          description: "Passa alla chat precedente nella barra laterale",
+        },
+        nextChatNeedingAttention: {
+          label: "Chat da seguire successiva",
+          description: "Passa alla prossima chat in generazione, in coda o non letta",
+        },
+        clearAllUnreads: {
+          label: "Segna tutto come letto",
+          description: "Segna ogni chat come letta",
+        },
+        goToRecentChat1: {
+          label: "Vai alla chat recente 1",
+          description: "Apri la chat 1 in Recenti",
+        },
+        goToRecentChat2: {
+          label: "Vai alla chat recente 2",
+          description: "Apri la chat 2 in Recenti",
+        },
+        goToRecentChat3: {
+          label: "Vai alla chat recente 3",
+          description: "Apri la chat 3 in Recenti",
+        },
+        goToRecentChat4: {
+          label: "Vai alla chat recente 4",
+          description: "Apri la chat 4 in Recenti",
+        },
+        goToRecentChat5: {
+          label: "Vai alla chat recente 5",
+          description: "Apri la chat 5 in Recenti",
+        },
+        goToRecentChat6: {
+          label: "Vai alla chat recente 6",
+          description: "Apri la chat 6 in Recenti",
+        },
+        switchToChat: {
+          label: "Vai a Chat",
+          description: "Vai allo spazio di lavoro chat",
+        },
+        switchToProjects: {
+          label: "Vai a Progetti",
+          description: "Vai allo spazio di lavoro progetti",
+        },
+        switchToHub: {
+          label: "Vai all’Hub modelli",
+          description: "Vai all’hub dei modelli",
+        },
+        switchToTrain: {
+          label: "Vai ad Addestramento",
+          description: "Vai allo spazio di lavoro di addestramento",
+        },
+        switchToRecipes: {
+          label: "Vai a Recipes",
+          description: "Vai a Data Recipes",
+        },
+        switchToImages: {
+          label: "Vai a Immagini",
+          description: "Vai allo spazio di lavoro immagini",
+        },
+        switchToVideo: {
+          label: "Vai a Video",
+          description: "Vai allo spazio di lavoro video",
+        },
+        switchToAudio: {
+          label: "Vai ad Audio",
+          description: "Vai allo spazio di lavoro audio",
+        },
+        switchToExport: {
+          label: "Vai a Esporta",
+          description: "Vai allo spazio di lavoro di esportazione",
+        },
+        toggleSidebar: {
+          label: "Mostra/nascondi barra laterale",
+          description: "Mostra o nascondi la barra laterale",
+        },
+        toggleApiMonitor: {
+          label: "Mostra/nascondi attività API",
+          description: "Mostra o nascondi il monitor di attività API",
+        },
+        openModelPicker: {
+          label: "Apri selettore modello",
+          description: "Scegli il modello per questa chat",
+        },
+        openProjectPicker: {
+          label: "Apri selettore progetto",
+          description: "Passa a un altro progetto dall'intestazione della chat",
+        },
+        startDictation: {
+          label: "Dettatura",
+          description: "Avvia o interrompi la dettatura nell’editor",
+        },
+        attachFiles: {
+          label: "Allega foto e file",
+          description: "Aggiungi un allegato all’editor",
+        },
+        sendMessage: {
+          label: "Invia messaggio",
+          description: "Invia il contenuto dell’editor",
+        },
+        cycleReasoningEffort: {
+          label: "Scorri lo sforzo di ragionamento",
+          description: "Passa in rassegna i livelli di sforzo di ragionamento",
+        },
+        increaseReasoningEffort: {
+          label: "Aumenta lo sforzo di ragionamento",
+          description: "Alza di un livello lo sforzo di ragionamento",
+        },
+        decreaseReasoningEffort: {
+          label: "Riduci lo sforzo di ragionamento",
+          description: "Abbassa di un livello lo sforzo di ragionamento",
+        },
+        toggleFastMode: {
+          label: "Attiva/disattiva la modalità Fast",
+          description: "Attiva o disattiva la modalità Fast",
+        },
+        renameChat: {
+          label: "Rinomina chat",
+          description: "Rinomina la chat corrente",
+        },
+        forkChat: {
+          label: "Dirama chat",
+          description: "Crea una nuova chat a partire dall’ultimo messaggio",
+        },
+        copyChatAsMarkdown: {
+          label: "Copia come Markdown",
+          description: "Copia l’intera chat negli appunti come Markdown",
+        },
+        copySessionId: {
+          label: "Copia ID sessione",
+          description: "Copia l’ID di sessione sandbox di questa chat",
+        },
+      },
+    },
+    debugging: {
+      logSection: "File di log",
+      source: "File di log",
+      sourceHint: "I runner dei modelli scrivono i propri log, quindi un caricamento o una generazione non riusciti sono spesso spiegati lì anziché nel log del server.",
+      path: "Posizione",
+      pathCopy: "Copia il percorso",
+      refreshSection: "Aggiornamento",
+      mode: "Modalità",
+      modeLive: "In tempo reale",
+      modeInterval: "Ogni 3 secondi",
+      modeManual: "Manuale",
+      refreshNow: "Aggiorna ora",
+      privacyNote: "In questa vista le credenziali sono mascherate. Nel file su disco non lo sono.",
+      copyVisible: "Copia il log visibile",
+      empty: "Non è stato ancora registrato nulla.",
+      disabled: "La registrazione su file è disattivata (UNSLOTH_STUDIO_NO_FILE_LOG=1).",
+      missing: "Nessun file di log trovato.",
+      unreadable: "Non è stato possibile leggere il file di log.",
+      timeout: "La richiesta del log e scaduta. Il server potrebbe non essere raggiungibile.",
+      droppedNotice: "Alcune righe sono state saltate: il log è stato scritto più velocemente di quanto potesse essere letto.",
+      morePending: "Altre righe sono ancora in lettura; arriveranno al prossimo aggiornamento.",
+      staleSession: "La registrazione su file e disattivata, quindi questa e una sessione precedente e non verra aggiornata.",
+      keywords: "debug log logs registro registri errore errori crash traccia diagnostica risoluzione dei problemi",
     },
     voice: {
       title: "Voce",
@@ -134,6 +437,17 @@ export const it = {
         engineModel: "Trascrizione locale",
         engineModelDescription:
           "Esegue un modello speech-to-text (STT) in locale e funziona offline. Puoi scaricare e caricare il modello, che verrà poi rimosso dalla memoria dopo un periodo di inattività.",
+        engineCustom: "Endpoint personalizzato",
+        engineCustomDescription:
+          "Invia l'audio registrato a un server STT compatibile con OpenAI dalle tue connessioni.",
+        connectionLabel: "Connessione",
+        connectionDescription:
+          "Aggiungi un server compatibile con OpenAI e una chiave API facoltativa in Connessioni.",
+        connectionPlaceholder: "Seleziona una connessione",
+        connectionEmpty: "Nessuna connessione disponibile",
+        customModelLabel: "Modello",
+        customModelDescription:
+          "Nome del modello inviato a /v1/audio/transcriptions.",
         sttModelLabel: "Modello di riconoscimento vocale",
         sttModelDescription:
           "Scegli o cerca un modello STT da eseguire in locale.",
@@ -187,6 +501,8 @@ export const it = {
         allowMicrophone: "Consenti l'accesso al microfono",
         micAccessBlocked:
           "L'accesso al microfono è stato bloccato. Consenti l'accesso al microfono per questa pagina di Unsloth, poi riprova.",
+        micAccessBlockedDesktop:
+          "L'accesso al microfono è stato bloccato. Riprova e scegli Consenti, oppure abilita il microfono nelle impostazioni di privacy del sistema.",
         micAccessUnsupported:
           "L'accesso al microfono non è supportato in questo browser o contesto.",
         systemDefault: "Predefinito di sistema",
@@ -194,6 +510,7 @@ export const it = {
         languageLabel: "Lingua di dettatura",
         languageDescription: "Lingua da riconoscere",
         languageAuto: "Automatica (lingua del browser)",
+        languageAutoDetect: "Automatica (rileva lingua)",
       },
       dictionary: {
         sectionTitle: "Dizionario di dettatura",
@@ -257,9 +574,20 @@ export const it = {
         engineStudioDescription: "Usa il modello audio caricato (es. Orpheus)",
         engineSystem: "Voci di sistema",
         engineStudio: "Carica un modello TTS",
+        engineCustom: "Endpoint personalizzato",
+        engineCustomDescription:
+          "Un server TTS compatibile con OpenAI dalle tue connessioni (ad es. Kokoro)",
+        connectionLabel: "Connessione",
+        connectionDescription:
+          "Aggiungi un server compatibile con OpenAI nella scheda Connessioni",
+        connectionPlaceholder: "Seleziona una connessione",
+        customModelLabel: "Modello",
+        customVoiceDescription:
+          "Nome della voce atteso dall'endpoint; il valore predefinito è alloy",
         modelLabel: "Modello TTS",
         modelDescription:
           "Carica un modello audio dal selettore dei modelli (es. Orpheus TTS)",
+        openAudioAction: "Apri Audio",
         voiceLabel: "Voce",
         voiceDescription: "Le migliori voci disponibili su questo dispositivo",
         speedLabel: "Velocità",
@@ -268,6 +596,7 @@ export const it = {
         previewLabel: "Ascolta la voce",
         previewDescription: "Riproduci un breve campione",
         previewAction: "Ascolta",
+        preparingAction: "Generazione…",
         previewFailed: "Impossibile riprodurre l'anteprima TTS",
         stopAction: "Interrompi",
         ttsLabel: "Sintesi vocale",
@@ -293,6 +622,13 @@ export const it = {
         title: "Cambia password",
         description:
           "Inserisci la password attuale e scegline una nuova (almeno {minLength} caratteri).",
+        setTrigger: "Imposta la password remota",
+        setTitle: "Imposta la password remota",
+        setDescription:
+          "Scegli la password con cui i browser remoti accedono come unsloth (almeno {minLength} caratteri). L'app desktop di Unsloth continua ad accedere automaticamente.",
+        setSubmit: "Imposta la password",
+        setting: "Impostazione...",
+        setDone: "Password impostata.",
         currentPassword: "Password attuale",
         newPassword: "Nuova password",
         confirmPassword: "Conferma la nuova password",
@@ -329,7 +665,7 @@ export const it = {
         sectionTitle: "Cambio automatico del modello (API OpenAI)",
         enable: "Cambia modello in base alla richiesta",
         enableDescription:
-          "Carica un GGUF già scaricato indicato in una richiesta API prima di rispondere. Disattivato per impostazione predefinita.",
+          "Carica un modello già scaricato indicato in una richiesta API prima di rispondere. Disattivato per impostazione predefinita.",
         autoDownload: "Scarica i modelli mancanti",
         autoDownloadDescription:
           "Scarica un GGUF indicato in una richiesta API se non è ancora presente. Chiunque abbia una chiave API potrà così consumare spazio su disco e banda.",
@@ -338,6 +674,17 @@ export const it = {
           "Libera la VRAM dopo il numero indicato di secondi di inattività. 0 mantiene il modello in memoria; il minimo è 60.",
         idleSecondsAriaLabel:
           "Secondi di inattività prima dello scaricamento automatico",
+        mediaEnable: "Cambia modello di immagini e video in base alla richiesta",
+        mediaEnableDescription:
+          "Carica un modello di immagini o video già scaricato indicato in una richiesta API prima di generare. È un'impostazione a sé: quella sopra riguarda solo il modello di chat. Disattivato per impostazione predefinita.",
+        mediaIdleUnload:
+          "Scaricamento automatico dalla memoria per inattività di immagini e video",
+        mediaIdleUnloadDescription:
+          "Libera la VRAM scaricando i modelli di immagini e video dopo il numero indicato di secondi di inattività. È un'impostazione a sé: quella qui sopra riguarda solo il modello di chat. 0 li mantiene in memoria; il minimo è 60.",
+        mediaIdleSecondsAriaLabel:
+          "Secondi di inattività prima dello scaricamento automatico di immagini e video",
+        mediaIdlePaused:
+          "In pausa finché «Mantieni il modello nella memoria della GPU» è attivo.",
         idleNeedsEnable:
           "Attiva prima «Cambia modello in base alla richiesta».",
         idleActiveViaEnv: "Attivo tramite UNSLOTH_MODEL_IDLE_TTL.",
@@ -351,6 +698,9 @@ export const it = {
           "Mantieni il contesto della chat dopo lo scaricamento dalla memoria per inattività",
         keepKvDescription:
           "Salva la cache KV prima dello scaricamento dalla memoria per inattività, così le chat riprese non rileggono la cronologia. Fino a 10 GB su disco.",
+        apiOnly: "Scarica solo i modelli caricati dall'API",
+        apiOnlyDescription:
+          "Lo scaricamento per inattività lascia in memoria un modello caricato da te in Unsloth e libera solo quelli caricati da una richiesta API.",
       },
       previewSharing: {
         sectionTitle: "Condivisione delle anteprime",
@@ -384,12 +734,48 @@ export const it = {
         showLlamaUpdates: "Notifiche di aggiornamento di llama.cpp",
         showLlamaUpdatesDescription:
           "Avvisa quando è disponibile una build più recente di llama.cpp per eseguire nuovi modelli. Disattiva le notifiche se usi Unsloth solo per l'addestramento.",
+        showLoadedModels: "Indicatore dei modelli caricati",
+        showLoadedModelsDescription:
+          "Mostra una piccola scheda in basso a destra con tutti i modelli attualmente in memoria (chat, voce, immagini, video), con un pulsante per rimuovere ciascuno.",
       },
-      gettingStarted: "Per iniziare",
-      startOnboarding: "Avvia la configurazione guidata",
-      startOnboardingDescription:
-        "Riapri la procedura di configurazione senza modificare il tuo account.",
-      startOnboardingAction: "Avvia la configurazione guidata",
+      startup: {
+        sectionTitle: "Avvio",
+        launchAtLogin: "Avvia Unsloth all'accesso",
+        launchAtLoginDescription:
+          "Avvia Unsloth in background quando accedi. Rimane nella barra dei menu o nell'area di notifica finché non lo apri.",
+
+        closeToTray: "Chiudi nell'area di notifica",
+        closeToTrayDescription:
+          "Mantieni Unsloth e il suo server in esecuzione in background quando chiudi la finestra principale.",
+        closeToTraySaveError:
+          "Impossibile aggiornare l'impostazione di chiusura nell'area di notifica.",
+        loadError: "Impossibile caricare l'impostazione di avvio all'accesso.",
+        saveError:
+          "Impossibile aggiornare l'impostazione di avvio all'accesso.",
+      },
+      downloads: {
+        sectionTitle: "Download",
+        transport: "Trasporto di download",
+        transportDescription:
+          "Come arrivano i file di modelli e dataset da Hugging Face. HTTPS riprende da dove si è fermato; Xet è spesso più veloce al primo download ma ricomincia il file se annulli.",
+        transportHint:
+          "HTTPS è normale TLS: ogni rete, proxy e VPN lo consente, un trasferimento annullato o interrotto riprende dai byte già su disco e l'uso di memoria resta costante. Xet scarica blocchi deduplicati, quindi un repository che condivide dati con uno che hai già può arrivare molto più rapidamente, ma richiede hf_xet, usa più RAM e un annullamento scarta il file in corso. Auto decide per macchina: valuta la RAM e se Xet si è bloccato qui, e ripiega su HTTPS.",
+        https: "HTTPS",
+        xet: "Xet",
+        auto: "Auto",
+        httpsHint:
+          "TLS standard. Riprende dopo un annullamento, funziona su qualsiasi rete, memoria costante.",
+        transportDescriptionNoResume:
+          "Come i file di modelli e dataset vengono scaricati da Hugging Face. In questa installazione nessun trasporto può riprendere, quindi un download annullato ricomincia; Xet è spesso più veloce al primo download.",
+        httpsHintNoResume:
+          "TLS standard. Funziona con qualsiasi rete, uso di memoria costante. Questa installazione non può riprendere un download annullato.",
+        xetHint:
+          "Trasferimento a blocchi deduplicati. Spesso più veloce su un download nuovo, ricomincia il file se annulli, richiede più memoria.",
+        autoHint:
+          "Sceglie in base alla macchina e passa a HTTPS se Xet si blocca o fallisce qui.",
+        autoCurrently: "Auto sta usando {transport} su questa macchina.",
+        xetMissing: "Xet non è disponibile perché hf_xet non è installato.",
+      },
       uploads: {
         sectionTitle: "Caricamenti",
         maxUploadSize: "Limite di caricamento del dataset di addestramento",
@@ -400,6 +786,7 @@ export const it = {
         embeddingModel: "Modello di embedding",
         embeddingModelDescription:
           "Modello Hugging Face o percorso locale usato per indicizzare e cercare nei tuoi documenti. Il valore predefinito è {defaultModel}.",
+        searchPlaceholder: "Cerca qualsiasi modello su HF",
         reindexWarning:
           "Vale solo per i documenti indicizzati da ora in poi. Ricarica quelli esistenti dopo aver cambiato modello.",
         emptyError:
@@ -409,7 +796,24 @@ export const it = {
         saveError: "Salvataggio del modello di embedding non riuscito.",
         saved: "Modello di embedding salvato.",
         saveAnyway: "Salva comunque",
-        resetAction: "Ripristina il valore predefinito",
+        recommended: "Consigliato",
+        onDevice: "Sul dispositivo",
+        searching: "Ricerca su Hugging Face…",
+        checking: "Verifica…",
+        noResults: "Nessun modello di embedding trovato",
+        download: "Scarica",
+        unload: "Scarica dalla memoria",
+        unloadFailed: "Impossibile scaricare il modello di embedding",
+        downloadingStatus: "Download in corso…",
+        notDownloaded: "Non scaricato",
+        notDownloadedSized: "Non scaricato · {size}",
+        loaded: "Caricato",
+        downloading: "Download di {model}",
+        downloadingDescription:
+          "L'avanzamento è nel pannello dei download. L'indicizzazione lo userà al termine.",
+        downloadFailed: "Impossibile avviare il download",
+        downloadConflict: "Riprendi questo download dall'Hub",
+        downloadBusy: "Download già in corso",
       },
       storage: {
         sectionTitle: "Archiviazione",
@@ -468,9 +872,9 @@ export const it = {
           "Tutto quello che vedi qui è calcolato dalla tua cronologia. Nessun dato viene raccolto o inviato a Unsloth.",
         retry: "Riprova",
         privacyNote:
-          "Le statistiche sono calcolate dalla cronologia di chat e addestramenti presente nella tua installazione di Unsloth. Nessun dato viene raccolto né inviato a Unsloth o a terze parti.",
+          "Le statistiche sono calcolate dalla cronologia locale di chat, utilizzo API e addestramenti della tua installazione di Unsloth. Prompt, risposte e chiavi API non vengono mai salvati per le statistiche. Nulla viene inviato a Unsloth o a terze parti.",
         emptyChats:
-          "Nessuna chat. Inizia una conversazione e le tue statistiche compariranno qui.",
+          "Nessun utilizzo della chat o dell'API. Inizia una conversazione o invia una richiesta autenticata all'API locale.",
         lifetimeTokens: "Token totali",
         peakTokens: "Giorno record",
         longestChat: "Chat più lunga",
@@ -492,6 +896,9 @@ export const it = {
         totalMessages: "Messaggi totali",
         tokensIn: "Token inviati",
         tokensOut: "Token generati",
+        totalTokens: "Token totali",
+        studioChatTokens: "Token di Unsloth Chat",
+        apiTokens: "Token API",
         cachedTokens: "Token in cache",
         cachedValue: "{tokens} ({percent}% dell'input)",
         avgTokensPerChat: "Token medi per chat",
@@ -676,6 +1083,8 @@ export const it = {
         title: "Dispositivi GPU",
         ggufInference: "Inferenza GGUF",
         unavailable: "non disponibile",
+        detecting: "Ricerca di GPU...",
+        unreadable: "Impossibile leggere l'hardware di questo server.",
         noGpu:
           "Nessuna GPU visibile rilevata. Sopra sono mostrate le risorse della sola CPU.",
         unknownDevice: "GPU sconosciuta",
@@ -685,14 +1094,83 @@ export const it = {
         free: "Disponibili: {value}",
         total: "Totale: {value}",
       },
+      llamaBackend: {
+        title: "Motore di inferenza GGUF",
+        label: "Backend di calcolo",
+        description: "Il backend che llama.cpp usa per eseguire i modelli GGUF.",
+        runningOn: "llama.cpp è in esecuzione su {backend}.",
+        hint: "Installa la build di llama.cpp per questo backend e la mantiene tra un aggiornamento e l'altro. Utile se la scelta automatica va in crash o se il driver della GPU non la supporta. Sono elencati solo i backend con una build per questa macchina; l'addestramento non cambia.",
+        autoWith: "Automatico ({backend})",
+        apply: "Applica",
+        applying: "Installazione...",
+        applyHint: "Scarica la nuova build e riavvia llama.cpp. Il modello caricato verrà scaricato.",
+        applyHintWithSize: "Scarica {size} e riavvia llama.cpp. Il modello caricato verrà scaricato.",
+        switchedTo: "Ora llama.cpp è in esecuzione su {backend}.",
+        switchFailed: "Impossibile cambiare il backend di llama.cpp.",
+        switchInterrupted: "Il cambio è stato interrotto prima del completamento.",
+        envLocked: "Impostato su {backend} dalla variabile d'ambiente UNSLOTH_LLAMA_CPP_BACKEND, che ha la precedenza su questa opzione.",
+        customPath: {
+          label: "Cartella llama.cpp personalizzata",
+          description: "Usa la tua build di llama-server.",
+          hint: "Scegli la cartella llama.cpp che contiene llama-server o una build in cui si trova sotto build/bin. Il runtime personalizzato viene usato per chat GGUF, embedding e modelli vocali supportati. Le variabili d'ambiente hanno comunque la priorità.",
+          automatic: "Automatico (incluso)",
+          bundled: "Usa il runtime llama.cpp installato da Unsloth.",
+          active: "Il tuo llama-server personalizzato verrà usato al prossimo caricamento del modello.",
+          environmentManaged: "Gestito dalla variabile d'ambiente {variable}.",
+          missingBinary: "llama-server non è più disponibile in questa cartella. Scegli un'altra cartella o usa il runtime incluso.",
+          reloadRequired: "Ricarica il modello per usare il llama-server selezionato.",
+          change: "Cambia",
+          saving: "Salvataggio...",
+          useBundled: "Usa quello incluso",
+          chooseTitle: "Scegli la cartella llama.cpp",
+          chooseAction: "Usa questa cartella",
+          saved: "Cartella llama.cpp aggiornata",
+          saveError: "Impossibile aggiornare la cartella llama.cpp",
+        },
+        backends: {
+          auto: "Automatico",
+          cpu: "CPU",
+          cuda: "CUDA",
+          rocm: "ROCm",
+          vulkan: "Vulkan",
+          metal: "Metal",
+        },
+        unsupported: {
+          notInstalled: "Nessuna installazione di llama.cpp gestita da Unsloth, quindi non c'è un backend da cambiare.",
+          localLink: "llama.cpp è una cartella locale collegata da te, quindi Unsloth non la sostituirà.",
+          sourceBuild: "Questo llama.cpp è stato compilato dai sorgenti, quindi il backend non è modificabile da qui.",
+          customPath: "È selezionata una cartella llama.cpp personalizzata. La sua build determina il backend di calcolo.",
+          unresolved: "Non è stato possibile controllare i backend disponibili. Verifica la connessione e riprova.",
+        },
+        // Non visualizzato: termini aggiuntivi per la ricerca nelle impostazioni.
+        llamaBackendKeywords:
+          "llama.cpp backend gguf inferenza cuda rocm hip vulkan metal cpu gpu acceleratore prebuilt cambiare motore",
+      },
+      modelMemory: {
+        title: "Memoria del modello",
+        keepResident: "Mantieni il modello nella memoria della GPU",
+        keepResidentDescription: "Resta nella VRAM tra un prompt e l'altro.",
+        keepResidentHint: "Non restituisce i pesi alla RAM di sistema finché il modello resta caricato. Disattiva lo scaricamento automatico in inattività e, quando i pesi risiedono davvero nella RAM host (memoria unificata o offload parziale sulla GPU), passa anche --mlock, così il sistema operativo non li pagina per ricaricarli al prompt successivo.",
+        noRamReserve: "Non riservare RAM di sistema per il modello",
+        noRamReserveDescription: "Non tiene una copia completa in RAM.",
+        noRamReserveHint: "Trasferisce i pesi nella VRAM invece di tenerne una copia completa in RAM. Mantiene il caricamento mappato in memoria di llama.cpp e rimuove --no-mmap e --mlock.",
+        mlockVetoed: "--mlock resta disattivato: bloccare il modello riserverebbe RAM per l'intero modello. Lo scaricamento automatico in inattività resta disattivato.",
+        memlockCapped: "Questo sistema limita la memoria bloccata a {limit}. Un modello più grande non verrà bloccato del tutto; aumenta il limite con ulimit -l.",
+        reloadRequired: "Ricarica il modello per applicare le nuove opzioni di memoria.",
+        loadError: "Impossibile caricare le impostazioni di memoria del modello",
+        saveError: "Impossibile salvare le impostazioni di memoria del modello",
+        // Not rendered: extra terms the settings search matches these rows on.
+        modelMemoryKeywords:
+          "mlock memlock ulimit vram gpu memoria ram residente bloccare fissare mantenere caricato scaricare inattivo mmap no-mmap load-mode paginazione swap",
+      },
       storage: {
         title: "Archiviazione",
         systemDisk: "Disco di sistema",
         diskUsage: "In uso: {used} / Totale: {total}",
         diskFree: "Disponibili: {free}",
         modelsFolder: "Cartella dei modelli",
-        modelsFolderDescription:
-          "Dove vengono salvati i modelli scaricati. Cambiala per tenere i modelli fuori dal disco di sistema.",
+        modelsFolderDescription: "Dove vengono salvati i modelli scaricati.",
+        modelsFolderHint: "Dove vengono salvati i modelli scaricati. Cambialo per tenere i modelli fuori dall'unità di sistema. Vale solo per i nuovi download: i modelli che hai già restano dove sono.",
         // Non visualizzato: termini extra su cui la ricerca delle impostazioni trova questa riga.
         modelsFolderKeywords:
           "cartella modelli directory percorso posizione download scaricati cache archiviazione disco unità spostare sposta hugging face models folder path storage",
@@ -723,6 +1201,7 @@ export const it = {
         processMemory: "Memoria del processo",
         notInstalled: "Non installato",
         unknown: "Sconosciuto",
+        vramWithShared: "{vram} di VRAM + {shared} di memoria condivisa",
       },
     },
     agents: {
@@ -752,6 +1231,15 @@ export const it = {
       docs: "Documentazione",
       agentDocs: "Apri la documentazione di configurazione di {agent}",
       copyGeneratedCommand: "Copia il comando generato",
+      // English is the baseline until these are translated. The three-part
+      // sentence below is assembled in a fixed order around an inline link, so
+      // it needs restructuring before it can be translated well.
+      automaticSettingsNote:
+        "Unsloth automatically applies the model’s recommended settings if you have not set any flags.",
+      configurationNote:
+        "You can also adjust any configuration. See further below or",
+      configurationDocs: "docs",
+      configurationFlagsSuffix: "for flags.",
       modelNote:
         "Codex richiede un modello GGUF servito da llama-server. Gli altri agenti possono usare anche modelli basati su transformer; rimuovi --model per usare il modello già caricato in Unsloth.",
       subagent: {
@@ -769,7 +1257,7 @@ export const it = {
       quickstart: {
         title: "Costruisci un comando",
         description:
-          "Avvia un agente sul modello attualmente caricato in Studio. Carica prima un modello, poi sostituisci claude con uno degli agenti supportati qui sotto.",
+          "Avvia un agente sul modello attualmente caricato in Unsloth. Carica prima un modello, poi sostituisci claude con uno degli agenti supportati qui sotto.",
         noneDetected: "Nessuna CLI di agenti supportati trovata nel tuo PATH.",
         installed: "Installato",
       },
@@ -790,7 +1278,7 @@ export const it = {
         description:
           "I flag di Unsloth vengono interpretati per primi; tutto ciò che Unsloth non riconosce viene passato direttamente all'agente.",
         model:
-          "Seleziona un modello. Senza --model, unsloth start usa il modello attualmente caricato in Studio e restituisce un errore se non ce n'è nessuno.",
+          "Seleziona un modello. Senza --model, unsloth start usa il modello attualmente caricato in Unsloth e restituisce un errore se non ce n'è nessuno.",
         contextLength:
           "Imposta la lunghezza di contesto richiesta (alias: --max-seq-length).",
         ggufVariant: "Scegli la variante di quantizzazione GGUF.",
@@ -807,12 +1295,16 @@ export const it = {
           "Mantieni l'agente principale sul suo modello attuale e registra Unsloth come subagente locale (Claude Code, Codex e OpenCode).",
         apiKey:
           "Fornisci la tua chiave API Unsloth (oppure imposta UNSLOTH_API_KEY).",
+        reasoning:
+          "Usare il ragionamento nella chat: on, off o auto. Auto segue il chat template del modello, che di solito significa on.",
+        reasoningEffort:
+          "Impegno di ragionamento passato al chat template del modello, ad esempio medium. I livelli dipendono dal modello, quindi usane uno che accetta. Se non impostato resta quello del template.",
         yolo: "Salta le richieste di approvazione. Usa solo in ambienti fidati.",
       },
       remote: {
-        title: "Connettersi a uno Studio remoto",
+        title: "Connettersi a un Unsloth Studio remoto",
         description:
-          "Punta unsloth start a uno Studio in esecuzione altrove impostando queste variabili prima dell'avvio (oppure passa direttamente --api-key):",
+          "Punta unsloth start a un Unsloth Studio in esecuzione altrove impostando queste variabili prima dell'avvio (oppure passa direttamente --api-key):",
       },
       passthrough: {
         title: "Passare argomenti all'agente",
@@ -826,6 +1318,9 @@ export const it = {
       },
     },
     chat: {
+      projectsSection: "Mostra la sezione Progetti",
+      projectsSectionDescription:
+        "Raggruppa le chat di progetto sotto un titolo Progetti. Disattivalo per elencarle in Recenti.",
       title: "Chat",
       description:
         "Personalizza il comportamento della chat su questo dispositivo.",
@@ -837,6 +1332,9 @@ export const it = {
         showAllQuantizations: "Mostra tutte le quantizzazioni",
         showAllQuantizationsDescription:
           "Attivata: elenca tutte le quantizzazioni in «On Device», incluse quelle non scaricate. Disattivata: mostra solo le quantizzazioni scaricate.",
+        showMemoryBar: "Mostra la barra di utilizzo della VRAM",
+        showMemoryBarDescription:
+          "Mostra sotto la riga di ogni modello scaricato il consumo stimato di VRAM: pesi, cache KV alla lunghezza di contesto con cui verrà caricato ed eventuale riserva per il draft speculativo.",
       },
       menu: {
         title: "Menu della chat",
@@ -848,12 +1346,62 @@ export const it = {
         compareChat: "Confronta chat",
         exportChat: "Esporta chat",
       },
+      pastedTextThreshold: "Condensa incolla lunghi",
+      pastedTextThresholdDescription: "Il testo incollato più lungo di questo valore diventa un allegato .txt invece di riempire il campo del messaggio. Premi {shortcut} per incollare comunque nel campo del messaggio.",
+      pastedTextThresholdOff: "Disattivato",
       showResponseModel: "Mostra il modello della risposta",
       showResponseModelDescription:
         "Mostra i metadati del modello nelle risposte dell'assistente.",
       modelDisclaimer: "Mostra l'avviso sul modello",
       modelDisclaimerDescription:
         "Mostra «Gli LLM possono commettere errori» sotto il campo della chat.",
+      projectAttachments: "Condividi i file nel progetto",
+      projectAttachmentsDescription:
+        "Impostazione predefinita per i file allegati in una chat che appartiene a un progetto: indicizzarli per l'intero progetto in modo che ogni chat possa usarli. Ogni chat puo cambiarlo dal menu degli allegati.",
+      rememberParamsPerModel: "Ricorda le impostazioni per modello",
+      rememberParamsPerModelDescription:
+        "Cambiando modello vengono ripristinati temperatura, prompt e le altre impostazioni usate l'ultima volta con quel modello. Disattivato, resta un unico set di impostazioni per tutti i modelli.",
+      autoCompact: "Compatta automaticamente le chat lunghe",
+      autoCompactDescription:
+        "Quando una chat GGUF locale raggiunge la lunghezza di contesto impostata, elimina i turni precedenti invece di restituire un errore. Questa impostazione non dipende dalla VRAM libera.",
+      compactionStyle: "Quando il contesto è pieno",
+      compactionStyleDescription:
+        "Il valore predefinito del server mantiene UNSLOTH_CONTEXT_POLICY. Reimpostare la conversazione conserva l'ultimo turno e le istruzioni permanenti. Una finestra scorrevole elimina i turni più vecchi e può conservare più cronologia recente.",
+      compactionStyleInherit: "Usa il valore del server",
+      compactionStyleCheckpoint: "Reimposta la conversazione",
+      compactionStyleRollingDefault:
+        "Elimina i turni precedenti (~25% di spazio aggiuntivo)",
+      compactionStyleRolling10:
+        "Elimina i turni precedenti (~10% di spazio aggiuntivo)",
+      compactionStyleRolling5:
+        "Elimina i turni precedenti (~5% di spazio aggiuntivo)",
+      compactionStyleRollingNone:
+        "Elimina i turni precedenti (nessun taglio aggiuntivo)",
+      autoCompactKeywords:
+        "compattazione automatica contesto finestra troncare scorrevole checkpoint margine compaction rolling headroom",
+      thinking: {
+        collapseByDefault: "Comprimi il ragionamento per impostazione predefinita",
+        collapseByDefaultDescription:
+          "Mantieni il ragionamento compresso mentre il modello pensa, invece di aprirlo automaticamente. Espandi un blocco per leggerlo.",
+      },
+      currentDate: {
+        label: "Comunica al modello la data di oggi",
+        description:
+          "Aggiunge la data corrente al prompt in modo che la ricerca web e Deep Research cerchino fonti recenti invece di basarsi sulla data di fine addestramento del modello.",
+        loadError: "Impossibile caricare le impostazioni della data corrente",
+        saveError: "Impossibile aggiornare le impostazioni della data corrente",
+      },
+      tools: {
+        collapseByDefault: "Comprimi l’attività degli strumenti per impostazione predefinita",
+        collapseByDefaultDescription:
+          "Mantieni compressi input e output degli strumenti durante l’esecuzione. Espandi una riga per esaminarla.",
+      },
+      webSearch: {
+        title: "Ricerca web",
+        images: "Mostra immagini dalla ricerca web",
+        imagesDescription:
+          "Consente alla ricerca web di restituire immagini e ne recupera una per ogni elemento elencato in una risposta. Le miniature vengono scaricate e ridimensionate da Unsloth, quindi il browser non contatta mai gli host delle immagini.",
+      },
       artifacts: {
         title: "Canvas",
         collapseHtmlBlocks: "Comprimi i blocchi HTML",
@@ -862,6 +1410,14 @@ export const it = {
         allowNetworkAccess: "Consenti a Canvas di accedere alla rete",
         allowNetworkAccessDescription:
           "Consenti alle anteprime di Canvas di caricare script, stili, font, contenuti multimediali e risorse di rete dalle CDN. Lascia l'opzione disattivata per anteprime completamente offline.",
+        blockedBanner: "Bloccata {count} risorsa esterna da {hosts}.",
+        blockedBannerPlural: "Bloccate {count} risorse esterne da {hosts}.",
+        blockedBannerAction: "Consenti per questo Canvas",
+        blockedTitle: "L'accesso alla rete del Canvas è disattivato",
+        blockedHint:
+          "Attiva “{setting}” in Impostazioni → Chat per consentire ai Canvas di caricare risorse esterne, oppure consentilo solo per questo Canvas.",
+        blockedSettingsAction: "Apri impostazioni",
+        blockedDismiss: "Ignora",
       },
       data: "Dati",
       exportHistory: "Esporta la cronologia delle chat",
@@ -870,7 +1426,7 @@ export const it = {
       exportingAction: "Esportazione...",
       exportConversations: "Esporta Recenti e Progetti",
       exportConversationsDescription:
-        "Scarica i Recenti, oppure i Recenti più le chat dei progetti, in JSONL grezzo, CSV o JSONL ShareGPT, in un unico file o uno per chat.",
+        "Scarica i Recenti, oppure i Recenti più le chat dei progetti, in Training JSONL, CSV o JSONL ShareGPT, in un unico file o uno per chat. Message JSONL è disponibile solo per singola chat.",
       exportConversationsAction: "Esporta",
       exportScopeRecents: "Recenti",
       exportScopeAll: "Recenti + Progetti",
@@ -878,11 +1434,13 @@ export const it = {
       exportPerChatSuffix: "(uno per chat)",
       importChats: "Importa chat",
       importChatsDescription:
-        "Importa nei Recenti un'esportazione JSONL, NDJSON o CSV.",
+        "Importa un export Open WebUI, JSONL, NDJSON o CSV in Recenti.",
       importChatsAction: "Importa",
       importNoConversations: "Nessuna conversazione trovata nel file.",
       importedOneChat: "1 conversazione importata nei Recenti.",
       importedChatCount: "{count} conversazioni importate nei Recenti.",
+      importingChats: "Importazione chat: {count} finora ({percent}%)...",
+      importedChatCountPartial: "Importate {count} conversazioni in Recenti; {failed} non sono state salvate.",
       importFailed: "Importazione non riuscita.",
       clearHistory: "Cancella la cronologia delle chat",
       clearHistoryDescription:
@@ -930,7 +1488,16 @@ export const it = {
       archivedChats: "Chat archiviate",
       archivedChatsDescription:
         "Visualizza e gestisci le chat che hai archiviato.",
+      archivedImages: "Immagini archiviate",
+      archivedImagesDescription: "Visualizza e gestisci le immagini che hai archiviato.",
+      archivedVideos: "Video archiviati",
+      archivedVideosDescription: "Visualizza e gestisci i video che hai archiviato.",
+      archivedAudio: "Audio archiviati",
+      archivedAudioDescription: "Visualizza e gestisci le clip audio che hai archiviato.",
       manageAction: "Gestisci",
+      manageChats: "Gestisci chat",
+      manageChatsDescription:
+        "Seleziona più chat da spostare, fissare, archiviare, esportare o eliminare.",
       exportArchivedChats: "Esporta",
       exportingArchivedChats: "Esportazione...",
       exportedOneArchivedChat: "1 chat archiviata esportata",
@@ -954,6 +1521,9 @@ export const it = {
       confirmBeforeDeleting: "Chiedi conferma prima di eliminare",
       confirmBeforeDeletingDescription:
         "Richiedi una conferma prima di eliminare una chat. Disattiva l'opzione per eliminarla subito.",
+      alwaysDeleteFiles: "Elimina sempre i file",
+      alwaysDeleteFilesDescription:
+        "L'eliminazione di una chat rimuove dal disco anche la sua cartella sandbox. I file scritti dentro un progetto restano nello spazio di lavoro di quel progetto.",
       filesSection: "File",
       uploadedFiles: "File caricati",
       uploadedFilesDescription:
@@ -977,6 +1547,11 @@ export const it = {
     connections: {
       title: "Connessioni",
       description: "Gestisci provider e connessioni esterne.",
+    },
+    remoteLan: {
+      title: "Remoto e LAN",
+      description:
+        "Raggiungi questo Unsloth dagli altri tuoi dispositivi, tramite la rete locale o un URL pubblico temporaneo.",
     },
     apiKeys: {
       title: "API",
@@ -1109,7 +1684,7 @@ export const it = {
         desktopAvailable:
           "È disponibile la versione {version} dell'app desktop",
         desktopAvailableDescription:
-          "Aggiorna ora: al termine, l'app desktop verrà riavviata.",
+          "Aggiorna ora per prepararlo in background. Puoi continuare a lavorare e riavviare quando è pronto.",
         desktopExternalServer:
           "Esegui `unsloth studio update` nel terminale da cui hai avviato il server.",
         desktopManualInstall:
@@ -1120,11 +1695,20 @@ export const it = {
         desktopCurrent: "L'app desktop è aggiornata",
         desktopCurrentDescription:
           "Unsloth continuerà a verificare automaticamente la disponibilità di aggiornamenti.",
+        desktopPreparingDescription:
+          "L'aggiornamento viene preparato in background. Puoi continuare a lavorare.",
+        desktopReadyToRestartDescription:
+          "È tutto pronto. Riavvia per completare l'installazione dell'aggiornamento.",
+        desktopReadyToInstallDescription:
+          "L'aggiornamento dell'app è stato scaricato. Completa l'aggiornamento del backend per installarlo.",
         checkForUpdates: "Verifica aggiornamenti",
         checkAgain: "Verifica di nuovo",
         retryCheck: "Riprova",
         checking: "Verifica in corso...",
+        preparing: "Preparazione...",
         updateNow: "Aggiorna ora",
+        restartToUpdate: "Riavvia per aggiornare",
+        finishUpdate: "Completa aggiornamento",
         openReleasePage: "Apri la pagina della release",
         unknownInstall:
           "Impossibile rilevare come è stato installato Unsloth. Per installazioni tramite installer o PyPI, usa i comandi sopra.",
@@ -1138,9 +1722,222 @@ export const it = {
       },
     },
   },
+  picker: {
+    onDevice: "Sul dispositivo",
+    huggingFace: "Hugging Face",
+    retry: "Riprova",
+    loadMore: "Carica altri",
+    offlineTitle: "Sei offline",
+    offlineBody:
+      "Passa a Dispositivo per usare {noun} nella cache o in locale.",
+    offlineSwitchDevice: "Dispositivo",
+    searchAriaLabel: "Cerca {noun}",
+    modelSourceAriaLabel: "Origine del modello",
+    hubSectionAriaLabel: "Sezione Hub",
+    modelDropped: "Non più offerto",
+    modelDroppedByProvider: "{provider} · non più offerto",
+    modelDisabled: "Non attivato",
+    modelDisabledByProvider: "{provider} · non attivato",
+    multipleMatches:
+      "Sono stati trovati più {noun} corrispondenti. Scegline uno dall'elenco.",
+    rateLimitedTitle: "Limite di richieste di Hugging Face raggiunto",
+    rateLimitedBody: "Attendi un momento, poi riprova a cercare {noun}.",
+    hfToken: {
+      label: "Token HF",
+      saved: "Salvato",
+      add: "Non impostato",
+      savedAriaLabel: "Token Hugging Face salvato",
+      addAriaLabel: "Imposta il token Hugging Face",
+      savedHint:
+        "Token salvato. L'accesso viene verificato quando lo utilizzi.",
+      addHint:
+        "Imposta un token per accedere ai repository privati e con accesso limitato.",
+    },
+  },
   studio: {
+    imageTraining: "Addestramento immagini",
+    goToImageTraining: "Vai all'addestramento immagini",
     routeTitle: "Addestra",
-    title: "Studio di fine-tuning",
+    wizard: {
+      modelTitle: "Modello",
+      modelDescription: "Seleziona il modello e il metodo di addestramento",
+      datasetTitle: "Dataset",
+      datasetDescription: "Seleziona o carica i dati di addestramento",
+      paramsTitle: "Parametri",
+      paramsDescription: "Configura i parametri di addestramento",
+      configTitle: "Configurazione",
+      configDescription: "Salva e carica le configurazioni",
+      modelLabel: "Modello",
+      modelTooltip: "Il modello di base che vuoi sottoporre a fine-tuning.",
+      methodLabel: "Metodo",
+      methodTooltip:
+        "Il modo in cui viene addestrato il modello. LoRA e QLoRA aggiornano piccoli adattatori anziché tutti i pesi.",
+      datasetLabel: "Dataset",
+      datasetTooltip:
+        "I dati di addestramento usati per il fine-tuning del modello.",
+      hfTokenDescription:
+        "Necessario per modelli e dataset privati o con accesso limitato.",
+      uploadLocalLabel: "Oppure carica un file locale",
+      sourceBrowse: "Sfoglia",
+      releaseToUpload: "Rilascia per caricare",
+      loadYaml: "Carica YAML",
+      saveYaml: "Salva YAML",
+      resetDefaults: "Ripristina i valori predefiniti",
+      cachedModelGoneTitle: "Il modello nella cache non è più disponibile",
+      cachedModelGoneDescription:
+        "I file del modello non sono più sul dispositivo, quindi l'addestramento li scaricherà di nuovo.",
+      cachedDatasetGoneTitle: "Il dataset nella cache non è più disponibile",
+      cachedDatasetGoneDescription:
+        "I file del dataset non sono più sul dispositivo, quindi l'addestramento li scaricherà di nuovo.",
+    },
+    preview: {
+      title: "Anteprima del run",
+      ready: "Pronto",
+      notReady: "Non pronto",
+      modelPending: "Modello in attesa",
+      datasetPending: "Dataset in attesa",
+      method: "Metodo",
+      length: "Durata",
+      stepZero: "{count} step",
+      step: "{count} step",
+      stepTwo: "{count} step",
+      stepFew: "{count} step",
+      stepMany: "{count} step",
+      steps: "{count} step",
+      epochZero: "{count} epoche",
+      epoch: "{count} epoca",
+      epochTwo: "{count} epoche",
+      epochFew: "{count} epoche",
+      epochMany: "{count} epoche",
+      epochs: "{count} epoche",
+      batch: "Batch",
+      context: "Contesto",
+      lr: "LR",
+      hardware: "Hardware",
+      noGpu: "Nessuna GPU rilevata",
+      hfToken: "Token HF",
+      saved: "Salvato",
+      notSet: "Non impostato",
+      files: "File",
+      model: "Modello",
+      dataset: "Dataset",
+      downloadsOnStart: "Download all'avvio",
+      continuesOnStart: "Continua all'avvio",
+      noticeModelDownload:
+        "Questo modello non è ancora presente sul dispositivo. L'addestramento lo scaricherà automaticamente.",
+      noticeModelPartial:
+        "L'addestramento completerà il download parziale del modello prima di caricarlo.",
+      noticeDatasetDownload:
+        "Questo dataset non è ancora presente sul dispositivo. L'addestramento lo scaricherà automaticamente.",
+      noticeDatasetPartial:
+        "L'addestramento completerà il download parziale del dataset prima di leggerlo.",
+      noticeTransformersUpgrade:
+        "Nessuna versione installata di transformers supporta ancora questa architettura. All'avvio verrà proposto di installare prima transformers {version}.",
+      noticeSixteenBitOnly:
+        "Questa architettura si addestra in LoRA a 16 bit: i 4 bit non sono disponibili, quindi l'esecuzione richiede molta più VRAM di QLoRA.",
+      noticeInstallSwitchesSixteenBit:
+        "Installare quella versione invece di mantenere il codice del modello porta questa esecuzione a LoRA a 16 bit, che richiede molta più VRAM di QLoRA.",
+      advancedSettings: "Impostazioni avanzate",
+      defaultAdvancedSettings: "Predefinite",
+      nonDefaultAdvancedSettings: "{count} non predefinite",
+    },
+    datasetPicker: {
+      noun: "dataset",
+      selectDataset: "Seleziona un dataset",
+      hubPlaceholder: "Cerca dataset su Hugging Face...",
+      devicePlaceholder: "Cerca dataset locali...",
+      useAsHubDataset: "Usa come dataset Hugging Face",
+      hfCacheLabel: "Cache HF",
+      scanningLocal: "Analisi dei dataset sul dispositivo…",
+      couldntScan: "Impossibile analizzare i dataset locali",
+      someLocationsUnscanned:
+        "Non è stato possibile analizzare alcune posizioni dei dataset.",
+      noLocalDatasets:
+        "Non c'è ancora nulla sul dispositivo. Scarica un dataset dall'Hub, creane uno in Ricette oppure carica un file.",
+      openDataRecipes: "Apri le ricette per i dati",
+      searchingHub: "Ricerca su Hugging Face…",
+      noDatasetsFound: "Nessun dataset trovato.",
+      tokenRejectedTitle: "Token Hugging Face rifiutato",
+      tokenRejectedBody:
+        "Aggiorna il token in Impostazioni → Generali, quindi riprova.",
+      hubUnreachable: "Impossibile raggiungere Hugging Face",
+      cantUseDataset: "Impossibile usare il dataset",
+      reasonInvalidHubId:
+        "Inserisci un ID dataset Hugging Face valido: repo oppure proprietario/repo, senza punti o trattini consecutivi e senza il suffisso .git (massimo 96 caratteri per parte).",
+      sourceRecipe: "Ricetta",
+      sourceUpload: "Caricamento",
+      sourceLocal: "Locale",
+    },
+    modelPicker: {
+      noun: "modelli",
+      selectModel: "Seleziona un modello",
+      hubPlaceholder: "Cerca o incolla un ID Hugging Face...",
+      devicePlaceholder:
+        "Cerca modelli locali o incolla il percorso di una cartella...",
+      useAsHubModel: "Usa come modello Hugging Face",
+      useAsLocalPath: "Usa come percorso locale",
+      hfCacheLabel: "Cache HF",
+      scanningLocal: "Analisi dei modelli locali…",
+      couldntScan: "Impossibile analizzare i modelli locali",
+      someLocationsUnscanned:
+        "Non è stato possibile analizzare alcune posizioni locali.",
+      noLocalModels: "Nessun modello locale trovato.",
+      noLocalModelsHint:
+        "Incolla qui sopra il percorso di una cartella oppure passa a Hugging Face.",
+      searchingHub: "Ricerca su Hugging Face…",
+      noModelsFound: "Nessun modello trovato.",
+      tokenRejectedTitle: "Token Hugging Face rifiutato",
+      tokenRejectedBody:
+        "Aggiorna il token in Impostazioni → Generali, quindi riprova.",
+      hubUnreachable: "Impossibile raggiungere Hugging Face",
+      cantUseModel: "Impossibile usare il modello per l'addestramento",
+      reasonTypeMismatch:
+        "Questo modello non corrisponde al tipo di addestramento selezionato nel passaggio precedente.",
+      reasonEmptyId: "Inserisci l'ID di un modello o un percorso locale.",
+      reasonGguf:
+        "I modelli GGUF non possono essere usati per l'addestramento.",
+      reasonAdapter:
+        "Gli output degli adattatori non possono essere usati come modelli di base per l'addestramento.",
+      reasonNotTrainable:
+        "Questo modello presente sul dispositivo non è addestrabile.",
+      reasonUnsupportedFormat:
+        "Questo formato di modello non è supportato per l'addestramento.",
+      reasonInvalidHubId:
+        "Inserisci un ID modello Hugging Face valido: repo oppure proprietario/repo, senza punti o trattini consecutivi e senza il suffisso .git (massimo 96 caratteri per parte).",
+      sourceModelsFolder: "Cartella dei modelli",
+      sourceHfCache: "Cache HF",
+      sourceLmStudio: "LM Studio",
+      sourceOllama: "Ollama",
+      sourceCustomFolder: "Cartella personalizzata",
+      sourceLocalModel: "Modello locale",
+      vramOomBadge: "OOM",
+      vramTightBadge: "Al limite",
+      vramNeeds: "Richiede ~{est} GB di VRAM (GPU: {total} GiB)",
+      vramTight: "~{est} GB di VRAM (al limite su {total} GiB)",
+      vramApprox: "~{est} GB di VRAM",
+    },
+    methods: {
+      qlora: {
+        label: "QLoRA",
+        hint: "Quantizzazione a 4 bit. VRAM minima e avvio più rapido.",
+        note: "4 bit",
+      },
+      lora: {
+        label: "LoRA",
+        hint: "Adattatori a 16 bit. Equilibrio tra qualità e memoria.",
+        note: "16 bit",
+      },
+      full: {
+        label: "Fine-tuning completo",
+        hint: "Addestra tutti i pesi. Qualità massima, ma richiede più VRAM.",
+        note: "fp16",
+      },
+      cpt: {
+        label: "Preaddestramento continuato",
+        hint: "Preaddestramento continuato per nuovi domini o nuove lingue.",
+        note: "continuato",
+      },
+    },
     subtitles: {
       configure: "Configura e avvia l'addestramento",
       trainingInProgress: "Addestramento in corso",
@@ -1153,86 +1950,70 @@ export const it = {
       history: "Cronologia",
     },
     loadingRuntime: "Caricamento del runtime di addestramento...",
+    checkingSupport: "Verifica del supporto all'addestramento su questa macchina...",
     backToHistory: "Torna alla cronologia",
-    sections: {
-      model: "Modello",
-      dataset: "Dataset",
-      params: "Parametri",
-      training: "Addestramento",
-      charts: "Grafici",
-      progress: "Avanzamento dell'addestramento",
-    },
-    configure: {
-      title: "Configura",
-      description: "Scegli modello, dataset e impostazioni di addestramento.",
-      startTraining: "Avvia l'addestramento",
-      starting: "Avvio...",
-      loadingModel: "Caricamento del modello...",
-      checkingDataset: "Verifica del dataset...",
-      trainingConfig: "Configurazione di addestramento",
-    },
-    model: {
-      title: "Modello",
-      description: "Scegli il modello base e il metodo di addestramento",
-      fasterTrainingBadge: "Addestramento 2 volte più rapido",
-      baseModel: "Modello base",
-      localModel: "Modello locale",
-      localModelTooltip:
-        "Percorso di un modello scaricato in locale o di un repo HF personalizzato.",
-      scanningLocalAndCachedModels:
-        "Scansione dei modelli locali e in cache...",
-      scanning: "Scansione...",
-      scanningLocalModels: "Scansione dei modelli locali...",
-      noLocalModelsFound: "Nessun modello locale trovato",
-      noLocalModelsFoundManual:
-        "Nessun modello locale trovato. Inserisci il percorso a mano.",
-      failedToLoadLocalModels: "Impossibile caricare i modelli locali",
-      hfCache: "Cache HF",
-      customFolders: "Cartelle personalizzate",
-      localDir: "Cartella locale",
-      huggingFaceModel: "Modello Hugging Face",
-      huggingFaceModelTooltip:
-        "Cerca fra i modelli Hugging Face o scegli dal nostro elenco consigliato.",
-      searchModels: "Cerca modelli...",
-      searching: "Ricerca...",
-      noModelsFound: "Nessun modello trovato",
-      needsVram: "Serve ~{vram} GB di VRAM (GPU: {gpu} GB)",
-      tightVram: "~{vram} GB di VRAM (al limite con {gpu} GB)",
-      vramEstimate: "~{vram} GB di VRAM",
-      method: "Metodo",
-      methodTooltip:
-        "QLoRA usa la quantizzazione a 4 bit per ridurre al minimo l'uso della VRAM. LoRA usa una precisione a 16 bit. Il fine-tuning completo aggiorna tutti i pesi. CPT (preaddestramento continuo) addestra il modello su testo grezzo per adattarlo a un nuovo dominio senza formattazione in stile chat.",
-      readMore: "Scopri di più",
-      fullFineTune: "Fine-tuning completo",
-      checkingToken: "Verifica del token...",
-      getOrUpdateToken: "Ottieni o aggiorna il token",
-      huggingFaceTokenOptional: "Token Hugging Face (facoltativo)",
-      continuedPretraining: "Preaddestramento continuo",
-      localModels: "Modelli locali",
-      localModelsFound: "Modelli locali o in cache trovati: {count}",
-      loadingLocalModels: "Caricamento dei modelli locali...",
-    },
     dataset: {
-      title: "Dataset",
-      description: "Scegli o carica i dati di addestramento",
-      source: "Origine del dataset",
-      chooseDataset: "Scegli un dataset",
-      chooseDatasetTooltip:
-        "Usa le schede del popup per passare fra Hugging Face e gli output delle ricette locali.",
-      localTab: "Locale",
-      searchHuggingFaceDatasets: "Cerca dataset su Hugging Face...",
-      searchLocalDatasets: "Cerca dataset locali...",
-      searching: "Ricerca...",
-      noDatasetsFound: "Nessun dataset trovato",
-      loadingLocalDatasets: "Caricamento dei dataset locali...",
-      failedToLoadLocalDatasets: "Impossibile caricare i dataset locali.",
-      noLocalDatasetsYet: "Nessun dataset locale.",
-      noLocalDatasetsMatchSearch:
-        "Nessun dataset locale corrisponde alla ricerca.",
-      openDataRecipes: "Apri Ricette",
-      browsingSource:
-        "Stai esplorando {browsing}. La selezione attuale resta {current}.",
-      localDatasets: "Dataset locali",
+      selectors: {
+        subset: "Sottoinsieme",
+        subsetTooltip:
+          "Seleziona il sottoinsieme (configurazione) del dataset da usare.",
+        trainSplit: "Split di addestramento",
+        trainSplitTooltip: "Seleziona lo split da usare per l'addestramento.",
+        evaluationSplit: "Split di valutazione",
+        evaluationSplitTooltip:
+          "Seleziona lo split da usare per la valutazione. Nessuno significa che non verrà eseguita alcuna valutazione durante l'addestramento.",
+        selectSubset: "Seleziona un sottoinsieme...",
+        selectSplit: "Seleziona uno split...",
+        none: "Nessuno",
+        loading:
+          "Caricamento delle configurazioni e degli split del dataset...",
+        manualTitle: "Inserisci manualmente le opzioni del dataset",
+        manualDescription:
+          "Inserisci i nomi esatti della configurazione e degli split Hugging Face da usare.",
+        manualSubsetPlaceholder: "Nome configurazione facoltativo",
+        manualRequired: "È richiesto uno split di addestramento.",
+        manualTooLong: "Usa al massimo 128 caratteri.",
+        manualInvalid: "Questo valore contiene caratteri non supportati.",
+      },
+      sourceAriaLabel: "Origine del dataset",
+      streamingInfoAriaLabel: "Informazioni sullo streaming del dataset",
+      uploadDetails: "Dettagli del caricamento",
+      uploadDetailsTooltip:
+        "Fino a {limit} per file. PDF, DOCX e TXT non sono dataset pronti per l'addestramento: convertili prima nelle Ricette di apprendimento.",
+      fileTooLarge: "File troppo grande",
+      fileTooLargeDescription:
+        "{file} occupa {size}. I caricamenti per l'addestramento supportano fino a {limit}.",
+      documentRedirect: {
+        title: "Questo file deve prima essere convertito",
+        genericFile: "Questo file",
+        description:
+          "{file} è materiale di origine, non un dataset pronto per l'addestramento. Usa le Ricette per i dati per trasformare il documento in un dataset, quindi torna qui per eseguire il fine-tuning.",
+        nextStepTitle: "Passaggio successivo consigliato",
+        nextStepDescription:
+          "Apri le Ricette di apprendimento e inizia con una ricetta basata su documenti, come le domande e risposte fondate su PDF.",
+        openAction: "Apri le Ricette di apprendimento",
+      },
+      previewLoadingHuggingFace:
+        "Recupero dell'anteprima del dataset da Hugging Face...",
+      previewLoading: "Caricamento dell'anteprima...",
+      mappingRequirements: {
+        audioAndText: "audio e testo",
+        imageAndText: "immagine e testo",
+        instructionAndOutput: "istruzione e output",
+        humanAndGpt: "umano e GPT",
+        userAndAssistant: "utente e assistente",
+      },
+      mappingStatus: {
+        heuristicTitle: "Mappatura rilevata con metodi euristici",
+        readyTitle: "Mappatura pronta",
+        requiredTitle: "Mappa le colonne del dataset",
+        heuristicDescription:
+          "Abbiamo rilevato automaticamente la mappatura delle colonne qui sotto usando metodi euristici. Controllala e modificala tramite i menu nelle intestazioni delle colonne oppure usa l'assistenza IA per una mappatura più precisa.",
+        readyDescription:
+          "È tutto corretto. Convertiremo automaticamente questo dataset.",
+        requiredDescription:
+          "Assegna i ruoli alle colonne tramite i menu nelle intestazioni. Assegna almeno {required}.",
+      },
       localDataset: "Dataset locale",
       localDatasetRows: " / {count} righe",
       huggingFaceDataset: "Dataset Hugging Face",
@@ -1244,7 +2025,6 @@ export const it = {
       updated: "Aggiornato",
       evalDataset: "Dataset di valutazione",
       uploading: "Caricamento...",
-      upload: "Carica",
       uploadEvalFile: "Carica il file di valutazione",
       evalDatasetDescription:
         "Facoltativo. Se non lo fornisci, una piccola parte verrà separata dai dati di addestramento.",
@@ -1273,11 +2053,50 @@ export const it = {
       uploadOneFileAtATime: "Carica un file alla volta",
       uploadSingleFileDescription:
         "Puoi caricare un solo file come dataset di addestramento.",
-      checkingToken: "Verifica del token...",
-      getOrUpdateToken: "Ottieni o aggiorna il token",
-      preview: "Anteprima del dataset",
-      split: "Split",
-      subset: "Sottoinsieme",
+      streaming: {
+        label: "Attiva lo streaming",
+        description:
+          "Esegui lo streaming dei dataset di testo di Hugging Face invece di scaricarli.",
+        unavailable: "Streaming non disponibile. Per attivarlo:",
+        completionsUnavailable:
+          "Non disponibile mentre lo streaming del dataset è attivo.",
+        blockers: {
+          source:
+            "Usa un dataset Hugging Face, non un caricamento locale o un'origine S3.",
+          maxSteps:
+            "Imposta Step massimi > 0: la lunghezza dei dataset in streaming non è nota.",
+          trainOnCompletions: 'Disattiva "Solo completamenti dell’assistente".',
+          evalSplit:
+            "Scegli uno split di valutazione distinto: la valutazione è attiva, ma non è impostato uno split separato.",
+          visionModel: "I modelli di visione non supportano lo streaming.",
+          audioModel: "I modelli audio non supportano lo streaming.",
+          embeddingModel:
+            "I modelli di embedding non supportano lo streaming: l'addestramento richiede l'intero dataset.",
+          imageDataset:
+            "Questo dataset sembra contenere immagini, che non possono essere trasmesse in streaming.",
+          audioDataset:
+            "Questo dataset sembra contenere audio, che non può essere trasmesso in streaming.",
+          appleSilicon:
+            "Lo streaming non è ancora supportato su Apple Silicon (MLX).",
+        },
+        options: {
+          trainOnCompletions: "solo completamenti dell'assistente",
+          evaluation:
+            "valutazione (richiede uno split di valutazione separato)",
+        },
+        notifications: {
+          turnedOffMaxSteps:
+            "Streaming disattivato: richiede un numero fisso di Step massimi > 0.",
+          adjusted:
+            "Impostazioni adattate per lo streaming. Opzioni incompatibili disattivate: {options}.",
+          needsMaxSteps:
+            "Lo streaming richiede un numero fisso di Step massimi perché la lunghezza dei dataset in streaming non è nota. Imposta prima Step massimi > 0.",
+          enabledAdjusted:
+            "Streaming attivato. Opzioni incompatibili disattivate: {options}.",
+          disabledForDetectedModality:
+            "Lo streaming è stato disattivato perché i dataset di immagini e audio richiedono un download completo. Controlla l'impostazione, quindi avvia di nuovo.",
+        },
+      },
       s3: {
         title: "Configurazione S3",
         description:
@@ -1288,26 +2107,20 @@ export const it = {
         regionPlaceholder: "us-east-1",
         prefix: "Prefisso del percorso",
         prefixPlaceholder: "datasets/whisper/",
-        prefixTooltip:
-          "Percorso facoltativo dei file del dataset all'interno del bucket",
         accessKeyId: "ID chiave di accesso",
         accessKeyIdPlaceholder: "AKIAIOSFODNN7EXAMPLE",
         secretAccessKey: "Chiave di accesso segreta",
         secretAccessKeyPlaceholder: "La tua chiave di accesso segreta AWS",
         useIamRole: "Usa un ruolo IAM",
-        useIamRoleTooltip:
-          "Usa le credenziali di un ruolo IAM invece delle chiavi di accesso (consigliato su EC2/SageMaker)",
-        testConnection: "Prova la connessione",
-        connectionSuccess: "Connessione al bucket S3 riuscita",
-        connectionFailed: "Connessione al bucket S3 non riuscita",
-        comingSoon: "Integrazione S3 in arrivo",
-        comingSoonDescription:
-          "Il caricamento dei dataset da S3 richiede boto3. La funzione è in fase di sviluppo.",
       },
     },
     params: {
-      title: "Parametri",
-      description: "Configura gli iperparametri di addestramento",
+      mode: {
+        simple: "Semplice",
+        advanced: "Avanzata",
+        ariaLabel: "Modalità dei parametri",
+      },
+      notSupportedAppleSilicon: "Non supportato su Apple Silicon",
       projectName: "Nome del progetto",
       optional: "Facoltativo",
       projectNameDescription:
@@ -1321,15 +2134,10 @@ export const it = {
       maxStepsTooltip:
         "Sovrascrive il numero totale di step dell'ottimizzatore.",
       epochsTooltip: "Numero di passaggi completi sul dataset.",
-      epochsDescription: "Ogni epoca è un passaggio completo sul tuo dataset.",
-      maxStepsDescription:
-        "Limita l'addestramento a un numero fisso di step dell'ottimizzatore.",
       contextLength: "Lunghezza di contesto",
       contextLengthTooltip:
         "Numero massimo di token per campione di addestramento.",
       customContextLength: "Inserisci un valore personalizzato",
-      contextLengthDescription:
-        "Lunghezza massima di sequenza per i campioni di addestramento",
       learningRate: "Tasso di apprendimento",
       learningRateTooltip:
         "Ampiezza del passo negli aggiornamenti dei pesi. Con valori più bassi, l'addestramento è più lento ma più stabile.",
@@ -1338,8 +2146,6 @@ export const it = {
       embeddingLearningRate: "Tasso di apprendimento degli embedding",
       embeddingLearningRateTooltip:
         "Usato solo quando il CPT addestra embed_tokens. Gli embedding si destabilizzano più facilmente dei pesi LoRA, quindi di solito richiedono un tasso di apprendimento più basso. Lascia vuoto per usare lr/10; in genere si usa un valore compreso tra lr/2 e lr/10. Aumentalo solo se l'adattamento del vocabolario o dei token specifici del dominio è troppo lento.",
-      embeddingLearningRateDescription:
-        "Lascia vuoto per usare lr/10 (consigliato). In genere si usa un valore compreso tra lr/2 e lr/10.",
       rank: "Rank",
       rankTooltip:
         "Dimensione delle matrici a rango ridotto. Più alto = più capacità.",
@@ -1411,21 +2217,62 @@ export const it = {
       readMore: "Scopri di più",
     },
     training: {
-      title: "Addestramento",
-      description: "Monitora e controlla l'addestramento",
-      chartNoDataTitle: "Nessun dato di addestramento",
-      chartNoDataDescription:
-        "Avvia l'addestramento per vedere l'andamento della loss",
+      chooseModel: "Scegli un modello",
+      chooseDataset: "Scegli un dataset",
+      chooseModelAndDataset: "Scegli modello e dataset",
+      validation: {
+        s3MultimodalUnsupported:
+          "I dataset S3 non sono ancora supportati per l'addestramento visivo o audio.",
+        s3BucketRequired: "Inserisci prima il nome di un bucket S3.",
+        s3CredentialsRequired:
+          "Fornisci le chiavi di accesso S3 oppure attiva il ruolo IAM.",
+        modelRequired: "Seleziona prima un modello di base.",
+        learningRatePositive:
+          "Inserisci un tasso di apprendimento maggiore di zero.",
+        embeddingLearningRateRange:
+          "Inserisci un tasso di apprendimento degli embedding maggiore di 0 e minore di 1.",
+        hfDatasetRequired: "Seleziona prima un dataset Hugging Face.",
+        hfDatasetSplitRequired:
+          "Seleziona o inserisci prima uno split di addestramento.",
+        localDatasetRequired: "Seleziona prima un dataset locale.",
+        unsupportedDatasetSource: "Origine del dataset non supportata.",
+      },
+      startFailed: "Avvio dell'addestramento non riuscito",
+      startUnconfirmed:
+        "Unsloth non ha potuto confermare l'avvio dell'addestramento. La verifica dello stato continua in background.",
+      stopFailed: "Arresto dell'addestramento non riuscito",
+      trainingStillActiveTitle: "Addestramento ancora attivo",
+      stopBeforeConfig:
+        "Ferma prima l'addestramento, quindi torna alla configurazione.",
+      resumeFailed: "Ripresa dell'addestramento non riuscita",
+      resumeFailedTitle: "Impossibile riprendere l'addestramento",
+      resumeUnavailable:
+        "È possibile riprendere solo i run fermati o con errori che dispongono di un checkpoint salvato.",
+      modelUnverified:
+        "Impossibile verificare le impostazioni del modello. Controlla la connessione o il token Hugging Face, quindi riprova.",
+      legacyDatasetScriptUnsupported:
+        "Questo dataset dell'Hub dipende da uno script personalizzato obsoleto e non è supportato in questo flusso di addestramento.",
+      hfModelAccessDenied:
+        "Hugging Face ha negato l'accesso a questo modello. Aggiungi un token Hugging Face valido con accesso al repository, accetta gli eventuali termini richiesti e riprova.",
+      hfModelVerificationRateLimited:
+        "La verifica del modello su Hugging Face è soggetta a un limite di richieste. Riprova tra poco.",
+      hfModelVerificationFailed:
+        "Impossibile verificare il modello Hugging Face. Controlla l'ID del repository e il token di accesso.",
+      hfModelMetadataUnavailable:
+        "I metadati del modello Hugging Face non sono temporaneamente disponibili. Riprova prima di avviare l'addestramento.",
+      datasetUnverified:
+        "Impossibile verificare che il dataset sia compatibile con questo modello. Controlla la connessione o il token Hugging Face: all'avvio, l'addestramento riproverà la verifica.",
+      setupChanged:
+        "La configurazione dell'addestramento è cambiata durante la verifica. Controllala e avvia di nuovo.",
+      configTooLarge:
+        "La configurazione dell'addestramento è troppo grande (massimo 1 MiB).",
+      failedToSaveConfig: "Salvataggio della configurazione non riuscito",
       startTraining: "Avvia l'addestramento",
       starting: "Avvio...",
       loadingModel: "Caricamento del modello...",
       checkingDataset: "Verifica del dataset...",
-      configLabel: "Configurazione di addestramento",
-      upload: "Carica",
       uploadConfigTooltip: "Carica una configurazione YAML salvata",
-      save: "Salva",
       saveConfigTooltip: "Scarica la configurazione attuale in YAML",
-      reset: "Ripristina",
       resetConfigTooltip: "Torna ai valori predefiniti del modello",
       configLoaded: "Configurazione caricata",
       failedToLoadConfig: "Impossibile caricare la configurazione",
@@ -1454,8 +2301,21 @@ export const it = {
         "Addestramento completato. Passo successivo: confronta gli output del modello base con quelli del modello sottoposto a fine-tuning.",
     },
     history: {
+      filesDeleted: "File eliminati",
+      deleteArtifactsLabel: "Elimina anche i file degli adattatori dal disco",
+      deleteArtifactsDescription:
+        "Rimuove la cartella di output del run, inclusi gli adattatori e i checkpoint salvati.",
+      deleteArtifactsSharedNote:
+        "Un altro run condivide questa cartella di output. I file verranno conservati finché non sarà eliminato l'ultimo run che li usa.",
+      artifactsKeptShared:
+        "Run eliminato. I file degli adattatori sono stati conservati perché un altro run usa la stessa cartella.",
+      deleteArtifactsActiveError:
+        "Questi file sono usati dal run di addestramento in corso. Ferma l'addestramento prima di eliminarli.",
+      deleteArtifactsFailed:
+        "Il run è stato eliminato, ma non è stato possibile rimuoverne i file.",
+      deleteArtifactsRetainedError:
+        "Non è stato possibile rimuovere i file dell’adattatore, quindi il run è stato mantenuto nella cronologia.",
       title: "Cronologia",
-      emptyTitle: "Nessun run di addestramento",
       emptyDescription:
         "Nessun run di addestramento. Avvia il tuo primo run nella scheda Configura.",
       loadError: "Impossibile caricare i run di addestramento",
@@ -1468,9 +2328,6 @@ export const it = {
       deleteTitle: "Eliminare il run di addestramento?",
       deleteDescription:
         "Questo run di addestramento e tutte le sue metriche verranno eliminati definitivamente. L'operazione è irreversibile.",
-      runCount: "{count} run",
-      oneRun: "1 run",
-      resume: "Riprendi",
       resumeTraining: "Riprendi l'addestramento",
       resuming: "Ripresa in corso...",
       deleteRun: "Elimina il run",
@@ -1609,8 +2466,14 @@ export const it = {
       datasetStreaming: "Dataset: in streaming (nessun download completo)",
       modelWeights: "Pesi del modello",
     },
-    tour: {
-      guidedTour: "Tour guidato",
-    },
+  },
+  modelMemory: {
+    readout:
+      "Pesi {model} + contesto {context} = {total} di {budget} di VRAM utilizzabile",
+    readoutWithSpec:
+      "Pesi {model} + KV {kv} + draft MTP {spec} = {total} di {budget} di VRAM utilizzabile",
+    kvRate: "KV riservato, ~{rate}/token",
+    oomLikely: "Con le impostazioni attuali è probabile un errore di memoria",
+    tooLarge: "Più grande della VRAM, verrà scaricato sulla CPU. Una quantizzazione più piccola è più veloce",
   },
 } as const;

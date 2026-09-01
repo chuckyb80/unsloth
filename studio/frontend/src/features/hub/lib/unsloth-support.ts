@@ -31,6 +31,7 @@ const UNSUPPORTED_PIPELINE_TAGS: ReadonlySet<string> = new Set([
   "text-to-video",
   "video-to-video",
   "image-to-video",
+  "image-text-to-video",
   "video-text-to-text",
   "video-classification",
   "unconditional-image-generation",
@@ -60,6 +61,11 @@ const UNSUPPORTED_LIBRARY_TAGS: ReadonlySet<string> = new Set([
   "flux",
   "controlnet",
   "lora-diffusers",
+  // ComfyUI-style single-file repos, including the VAE / text-encoder mirrors that carry no
+  // denoiser at all. Checked AFTER the pipeline tag, so a real single-file checkpoint keeps its
+  // Images/Video routing; only a taskless one (which is what a companion mirror is) lands here,
+  // where it would otherwise read as a chat model and be offered by the chat picker.
+  "diffusion-single-file",
 ]);
 
 const FORMAT_TAG_LABEL: Record<string, string> = {
@@ -126,7 +132,7 @@ export type UnslothSupportStatus = "supported" | "unsupported";
 export interface UnslothSupport {
   status: UnslothSupportStatus;
   reason: string | null;
-  /** Set when Studio runs this model on a dedicated page rather than in chat. The status stays "unsupported" because the chat pickers gate on it, but the UI must not call it unsupported: the Images and Video pages load it. */
+  /** Set when Unsloth runs this model on a dedicated page rather than in chat. The status stays "unsupported" because the chat pickers gate on it, but the UI must not call it unsupported: the Images and Video pages load it. */
   supportedIn?: "images" | "video";
 }
 
@@ -139,9 +145,10 @@ const IMAGE_PAGE_TASKS: ReadonlySet<string> = new Set([
 const VIDEO_PAGE_TASKS: ReadonlySet<string> = new Set([
   "text-to-video",
   "image-to-video",
+  "image-text-to-video",
 ]);
 
-/** Which Studio page runs this pipeline task, if any. */
+/** Which Unsloth page runs this pipeline task, if any. */
 export function studioPageForTask(
   pipelineTag?: string | null,
 ): "images" | "video" | undefined {
