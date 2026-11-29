@@ -34,6 +34,7 @@ export {
   subscribeJobListeners,
   useDownloadManagerStore,
   type DownloadManagerController,
+  type DownloadPresentation,
   type DownloadRequest,
   type JobListeners,
   type ManagedDownload,
@@ -47,12 +48,21 @@ export {
 export {
   useStagedDownload,
   type StagedDownloadEntry,
+  type StagedDownloadProgress,
 } from "./use-staged-download";
 export {
   downloadInventoryHintKind,
   scopedVariant,
 } from "./download-manager-types";
-export { dismissStartToast, dismissStartToasts } from "./start-toast";
+export {
+  pendingDrafterPresentation,
+  presentedProgress,
+} from "./download-presentation";
+export {
+  dismissStartToast,
+  dismissStartToasts,
+  dismissStartToastsForModelSelection,
+} from "./start-toast";
 export {
   TRANSPORT_MODE_STORAGE_KEY,
   getTransportMode,
@@ -61,4 +71,9 @@ export {
   useHttpPartialsResumable,
   useTransportMode,
 } from "./transport-preference";
+export {
+  DOWNLOAD_DIR_STORAGE_KEY,
+  setDownloadDir,
+  useDownloadDir,
+} from "./download-location";
 export type { TransportConflictInfo } from "./types";

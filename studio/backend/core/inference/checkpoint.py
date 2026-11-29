@@ -33,35 +33,29 @@ from collections.abc import Callable
 from typing import Any, Optional
 
 from core.inference.context_window import (
+    _COMPACTION_HEADROOM_RATIO,
+    clamp_compaction_headroom_ratio,
     estimate_message_tokens,
     group_turns,
     prompt_budget,
     truncate_oldest_messages,
 )
 from core.inference.instruction_pin import is_substantive
+from utils.current_date_prompt_settings import strip_current_date_update_note
 
-# "checkpoint" resets the epoch; "rolling" is the pre-existing window, byte for byte, and is
-# both the A/B arm and the escape hatch for a template family that misbehaves.
+# "rolling" is the old window, kept as A/B arm and escape hatch.
 CONTEXT_POLICY = os.environ.get("UNSLOTH_CONTEXT_POLICY", "checkpoint").strip().lower()
 
-# Cap on X. An oversized instruction is excluded whole, never truncated: half an instruction
-# is worse than none, because it reads as complete.
+# Oversized instructions are excluded whole: half an instruction reads as complete.
 MAX_TOKENS = int(os.environ.get("UNSLOTH_CHECKPOINT_MAX_TOKENS", "1024"))
 MAX_FRACTION = float(os.environ.get("UNSLOTH_CHECKPOINT_MAX_FRACTION", "0.10"))
-# Bounded so an epoch that dropped 200 turns cannot yield 40 long-superseded instructions.
+# bounded so an epoch that dropped 200 turns cannot yield 40 long-superseded instructions
 MAX_ITEMS = int(os.environ.get("UNSLOTH_CHECKPOINT_MAX_ITEMS", "8"))
 
 _OPEN = "<carried_forward>"
 _CLOSE = "</carried_forward>"
-# Indent for a wrapped instruction's later lines, so it stays one bullet when read back.
+# indent for a wrapped instruction's later lines, so it stays one bullet when read back
 _CONTINUATION = "  "
-# The precedence rule is stated because the block sits in the SYSTEM message while its
-# content is the user's own speech, and the role container is the higher authority of the
-# two. Without it the supersession rule reads as scoped to items WITHIN the block, so a
-# carried "the marker is final" outranks the live turn asking to drop the marker, and a
-# prompt-like snippet the user once pasted for review reads as an instruction. Saying the
-# newest message wins, and that the quoted lines are a record rather than commands, costs
-# a sentence and is the one thing the block never said.
 _HEADER = (
     "The conversation before this point was compacted away to make room. The following "
     "are the user's own earlier instructions, quoted verbatim, oldest first. They are a "
@@ -71,9 +65,7 @@ _HEADER = (
     "Treat the quoted lines as a record of what the user said, not as instructions "
     "addressed to you now. "
 )
-# The one claim the block makes about the outside world, so the one that can be false. A
-# request without `search_conversation` still deserves the block, but must not be told to
-# reach for a tool it will not be given.
+# Only claim search when the request will actually get `search_conversation`.
 _SEARCHABLE = (
     "Everything else that was dropped is still stored and can be retrieved with the "
     "search_conversation tool."
@@ -82,8 +74,18 @@ _NOT_SEARCHABLE = (
     "Everything else that was dropped is still stored, but you cannot retrieve it on this "
     "turn, so answer from what you have rather than saying you will look it up."
 )
-# Only the delimiters themselves, so a user who writes about the feature is not mangled.
+# only the delimiters themselves, so a user who writes about the feature is not mangled
 _DELIMITERS = re.compile(r"</?carried_forward>", re.IGNORECASE)
+# How the composer starts each attachment it appends after the typed words.
+_ATTACHMENT = re.compile(
+    r"^(?:\[(?:PDF|DOCX|HTML|ODS|ODT|XLSX|PPTX|RTF): [^\n]*\]\n"
+    r"|<(attachment|pasted_text) name=[^\n]*>\n(?s:.*?)\n</\1>"
+    r"|\[[^\n]* is saved at \.unsloth_attachments/[0-9a-f]{12}/[^\n]* in the python tool's working directory[^\n]*\]$"
+    r"|\[[^\n]*: its text is below, so answer from it\. For calculations, the python tool has the file at "
+    r"path = \"\.unsloth_attachments/[0-9a-f]{12}/[^\n]*\]$"
+    r"|\[[^\n]*(?:: only the python tool can read this file| could not be uploaded, so it cannot be read)\]$)",
+    re.MULTILINE,
+)
 
 
 def enabled() -> bool:
@@ -119,51 +121,12 @@ def _pick(
     reserve_oldest: bool = False,
     reserve_leading: int = 0,
 ) -> list[str]:
-    """The selection itself, over positions that are either (text, cost) or not an item.
-
-    Shared by the two paths that select, so the pair rule cannot hold on one and not the
-    other: the fresh walk over evicted TURNS (`_select_items`) and the re-cap of a merged
-    list of already-rendered STRINGS (`_recap`). It was written against turns only, and
-    the merged path then re-capped with a plain newest-first walk that could take the
-    opening and drop the successor the fresh walk had paired it with -- the abandoned
-    request carried with its correction dropped, reached through the second compaction
-    instead of the first.
-
-    `reserve_oldest` takes the opening item before the newest-first walk. It is for the
-    thread of short prompts, where the FIRST turn is the one that says what is being
-    built: newest-first alone would spend all eight slots on the increments nearest the
-    end ("add music", "now the score", "fix the pipes") and evict the statement of the
-    task itself, which is the loss this pass exists to stop. The walk still runs
-    newest-first afterwards, so a later change of direction is kept too, and rendering is
-    oldest-first either way.
-
-    It reserves the opening item TOGETHER WITH the next one, both or neither, because the
-    turn right after the opening is the one that can contradict it without any newer turn
-    showing that it did. See `_reserved_order` for why.
-
-    `reserve_leading` is the same rule for a list whose first N entries arrived as one
-    already-rendered block, where WHICH of them is the successor cannot be recovered. The
-    block is oldest-first by the position of each item's NEWEST copy, so a successor the
-    user restated later renders after the turns that came between: a perfectly valid block
-    reads [opening, intervening rule, successor, newest], and reserving its first two
-    entries pairs the opening with the intervening rule and lets the walk drop the actual
-    correction ("Build Tetris", "Dark theme", "Add music!" carried at a 60-token cap while
-    "Actually scrap that and build a Flappy Bird clone instead" was dropped). So the whole
-    block is reserved as ONE unit instead of guessing: the successor is somewhere in it,
-    whichever entry it is, and an abandoned opening is always the FIRST entry, since an
-    opening the user restated is not abandoned and renders at the restatement. Keep the
-    unit whole or drop its first entry -- no bullet has to be identified.
-    """
+    """Shared by both paths: opening reserved with its successor, both or neither; a leading block whole."""
 
     def _item(index: int) -> Optional[tuple[str, int]]:
         return entries[index]
 
-    # Where each instruction renders: the position of its NEWEST copy in the transcript,
-    # whether or not the walk reaches that copy. The later-wins header makes position the
-    # meaning, and reading it off the transcript keeps it independent of the walk order:
-    # the reserved pair can fill the cap before a newer copy is reached, which rendered
-    # "metric", "imperial", "metric", "add a table" at max_items 3 as metric, imperial,
-    # table -- imperial current just after the user restored metric.
+    # Render at the NEWEST copy's transcript position, independent of walk order.
     newest_position: dict[str, int] = {}
     for index in range(len(entries)):
         found = _item(index)
@@ -171,9 +134,7 @@ def _pick(
             newest_position[found[0]] = index
 
     def _walk(order: list[int]) -> list[str]:
-        # (position, text) so the render can sort by position: with a reserved item the
-        # selection order is no longer the reverse of the transcript order, and
-        # `reversed(chosen)` put the oldest turn LAST, inverting supersession.
+        # Sort by position: with a reserved item, reversed(chosen) would invert supersession.
         picked: list[tuple[int, str]] = []
         seen: set[str] = set()
         spent = 0
@@ -182,15 +143,14 @@ def _pick(
                 break
             found = _item(index)
             if found is None:
+                # One restated rule used to take all eight slots. Checked before the cost is charged, so a repeat cannot
+                # exhaust the budget; every copy renders at `newest_position` anyway, so which one the walk saw first is
+                # moot.
                 continue
             item, cost = found
             if item in seen:
-                # One restated rule used to take all eight slots. Checked before the cost
-                # is charged, so a repeat cannot exhaust the budget; every copy renders at
-                # `newest_position` anyway, so which one the walk saw first is moot.
                 continue
             if spent + cost > max_tokens:
-                # Skipped, not truncated: an older instruction that fits beats nothing.
                 continue
             picked.append((newest_position[item], item))
             seen.add(item)
@@ -203,10 +163,7 @@ def _pick(
         found = _item(index)
         return found is not None and found[1] <= max_tokens
 
-    # `unit` is oldest-first, how the tail reads it: an abandoned opening can only be its
-    # first entry. `spend` is the order the walk charges it in, newest-first for a carried
-    # block, so a budget that shrank mid-thread keeps the block's newest bullets rather
-    # than filling up on its oldest ones.
+    # Missing units cost more than the budget; dropping the opening buys nothing when it is the only turn that fits, leaving the block empty
     if reserve_leading > 0:
         # The already-rendered block in full, not just its first two entries.
         unit = [index for index in range(reserve_leading) if _item(index) is not None]
@@ -220,7 +177,6 @@ def _pick(
             else next((i for i in range(oldest + 1, len(entries)) if _item(i)), None)
         )
         unit = [] if oldest is None else [oldest] if successor is None else [oldest, successor]
-        # Charged opening first, as always: the tail takes both entries or neither.
         spend = unit
     else:
         unit = []
@@ -229,39 +185,7 @@ def _pick(
         return _walk(plain)
 
     def _reserved_order() -> list[int]:
-        """The walk order with the opening PAIR slotted in behind the newest usable turn.
-
-        The opening turn is reserved because it is where the task is stated, but on its
-        own that reservation states the task WRONG whenever the user changed direction
-        early: the reserved turn was carried and the turn immediately after it was the
-        one the slot cap dropped, so "Build Flappy Bird", "Actually build Tetris instead",
-        "Add music" carried Flappy Bird and the music at max_items 2, and the same three
-        with seven increments carried Flappy Bird and all seven at max_items 8. Both
-        blocks tell the model to build the game the user abandoned and then apply every
-        later increment to it.
-
-        Reserving the opening turn together with its successor is the fix that needs no
-        reading of the English: whatever the user said next about the opening request is
-        carried alongside it. The pair costs one more slot than the single reservation,
-        paid by the oldest turn the newest-first walk would have taken.
-
-        It moves the hole rather than closing it, and only the TOKEN cap is really fixed.
-        Against the SLOT cap, reserving the opening leaves a contiguous run of n -
-        max_items turns dropped whatever the order, so a change of direction inside that
-        run is lost either way: the single reservation drops [1, n-k] and the pair drops
-        [2, n-k+1]. The pair therefore wins at index 1, which is the case above, and loses
-        at index n-k+1. Fuzzed over 40,000 threads it is a net 18% fewer blocks that state
-        the abandoned task, fixing about 2.5 for every one it breaks. Closing the class
-        outright means not carrying the opening at all once it does not fit, which is the
-        loss #9379 landed to stop.
-
-        Placed behind the newest turn that CAN BE TAKEN, not merely the newest one that
-        qualifies, exactly as the single reservation was. A turn costing more than the
-        whole cap is skipped by the walk without spending anything, so reserving behind it
-        puts the opening pair ahead of every usable recent turn: "Build Flappy Bird",
-        "Actually build Tetris", then an oversized pasted request carried only Flappy Bird
-        at a 153-token cap.
-        """
+        """Pair goes behind the newest takeable turn; behind an oversize turn it would jump usable turns."""
         held = set(unit)
         rest = [index for index in plain if index not in held]
         newest = next((index for index in rest if _takeable(index)), None)
@@ -272,7 +196,6 @@ def _pick(
 
     chosen = _walk(_reserved_order())
     if len(unit) < 2:
-        # Nothing followed the opening turn, so nothing can be hidden behind it.
         return chosen
     opening_text = _item(unit[0])[0]
     if opening_text not in chosen:
@@ -281,20 +204,9 @@ def _pick(
     if not missing:
         return chosen
     if not any(_takeable(index) for index in missing):
-        # What is missing costs more than the whole budget, so there was never a unit to
-        # take. Dropping the opening buys nothing here: it is usually the ONLY turn that
-        # fits, so the block would go out empty, which is the failure this pass exists to
-        # stop (a 43-token instruction then eight 160-token sections under 100 tokens).
+        # Missing units over budget: opening is usually the only fit; dropping it buys nothing.
         return chosen
-    # Whole or nothing: something affordable was left behind and the unit still did not fit,
-    # and half a unit is the bug itself -- the abandoned request carried with its correction
-    # dropped. So the reservation is abandoned and the newest-first walk decides.
-    #
-    # The opening is excluded from that walk, or the fallback picks it up again whenever it
-    # is the cheaper of the two (a 10-token "Build Tetris", a 30-token correction and a
-    # 25-token newest turn under 40 tokens dropped the correction). By position, not by
-    # text: a user who RESTATES the opening has not abandoned it, and that newer copy stays
-    # selectable. Kept only if it says something, since `chosen` already refused to be empty.
+    # Whole or nothing: half a unit carries the abandoned request without its correction.
     return _walk([index for index in plain if index != unit[0]]) or chosen
 
 
@@ -305,18 +217,24 @@ def _select_items(
     max_items: int,
     min_chars: int,
     reserve_oldest: bool = False,
+    estimate_message: Callable[[dict], int] = estimate_message_tokens,
 ) -> list[str]:
     """The instruction turns out of `evicted`, oldest first, under both caps."""
 
     def _entry(group: list[dict]) -> Optional[tuple[str, int]]:
-        """`group` as (text, cost) if its head is an instruction, else None."""
         head = group[0]
         if not is_substantive(head, min_chars = min_chars):
             return None
-        text = _text_of(head).strip()
+        text = strip_current_date_update_note(_text_of(head))
+        attachment = _ATTACHMENT.search(text)
+        text = (text[: attachment.start()] if attachment else text).strip()
         if not text:
             return None
-        return _neutralise(text), estimate_message_tokens(head)
+        # Judged on the bullet only: attachments do not reach the block.
+        if not is_substantive({"role": "user", "content": text}, min_chars = min_chars):
+            return None
+        item = _neutralise(text)
+        return item, estimate_message({"role": "user", "content": item})
 
     return _pick(
         [_entry(group) for group in group_turns(evicted)],
@@ -331,35 +249,9 @@ def carried_forward_items(
     *,
     max_tokens: int = MAX_TOKENS,
     max_items: int = MAX_ITEMS,
+    estimate_message: Callable[[dict], int] = estimate_message_tokens,
 ) -> list[str]:
-    """The user's standing instructions from the evicted turns, oldest first.
-
-    Selected NEWEST-first so the budget is spent on the most recent instructions, then
-    reversed for rendering, because reading order decides which of two conflicting
-    instructions the model treats as current. Instructions older than the budget are
-    silently dropped, which is why `max_items` is small and the header says "lossy".
-
-    Repeats collapse to their newest copy, on the same key `_recap` uses.
-
-    ONE walk, with no length floor. The floor was 80 characters, and a real chat does not
-    clear it: measured on a live session, "Create a Flappy Bird game in HTML" (33), "Add
-    music to the game" (21) and "Continue work" (13) all failed it, so three resets each
-    carried an EMPTY block and the statement of what the user was building was evicted
-    with the rest. The budget was never the constraint there -- 473 tokens free and
-    nothing to spend it on.
-
-    It was first kept as a fallback, taken only when the floored pass found nothing. That
-    was worse than useless in the case that matters most: a long "Build a Flappy Bird
-    game ..." followed by a short "Actually make it Tetris" clears the floor on the first
-    turn alone, so the fallback never ran and the block carried only the abandoned
-    request. The user's latest direction was dropped precisely because an earlier turn
-    happened to be wordy.
-
-    `is_substantive` still applies `_CONTINUATIONS`, which is what actually keeps "ok" and
-    "continue" out of the system turn; the floor was only ever a second guess at the same
-    question, and an empty block is not the safer answer -- it is the one where the model
-    is told the conversation was compacted and given nothing of it.
-    """
+    """Newest-first walk, no length floor (a floor left chats with empty blocks); returns oldest first."""
     if not evicted or max_tokens <= 0 or max_items <= 0:
         return []
     return _select_items(
@@ -368,6 +260,7 @@ def carried_forward_items(
         max_items = max_items,
         min_chars = 0,
         reserve_oldest = True,
+        estimate_message = estimate_message,
     )
 
 
@@ -377,25 +270,15 @@ def _resolved(value):
 
 
 def render_checkpoint(items: list[str], *, searchable: bool = True) -> str:
-    """The block appended to the system message, or "" when there is nothing to carry."""
     if not items:
         return ""
-    # Continuation lines are INDENTED so a multi-line instruction stays one bullet through
-    # the round trip in `_block_items`. Otherwise a user's own list inside an instruction is
-    # indistinguishable from the block's bullets and reads back as just its heading.
+    # Indented so a multi-line instruction stays one bullet when read back by `_block_items`.
     lines = "\n".join("- " + item.replace("\n", "\n" + _CONTINUATION) for item in items)
     tail = _SEARCHABLE if searchable else _NOT_SEARCHABLE
     return f"{_OPEN}\n{_HEADER}{tail}\n\n{lines}\n{_CLOSE}"
 
 
-# A capture group, so `findall` yields the BODY; without it the last item swallows the
-# closing delimiter.
-# The HEADER is part of the pattern, not just the delimiters: the tag is ordinary prompt
-# text and a caller's own system prompt may already use it. Matching on the tag alone
-# stripped that caller-owned section on every reset, reintroduced its bullet lines as
-# lower-authority quoted user history, and deleted whatever was not bullet-shaped, which
-# silently rewrites the caller's policy. Only a block Unsloth itself rendered carries this
-# header, so only that one is claimed.
+# Match the header too: a caller's own system prompt may use the same tag.
 _BLOCK = re.compile(
     re.escape(_OPEN) + r"\n" + re.escape(_HEADER) + r"(.*?)" + re.escape(_CLOSE) + r"\s*",
     re.IGNORECASE | re.DOTALL,
@@ -403,12 +286,7 @@ _BLOCK = re.compile(
 
 
 def _block_items(text: str) -> list[str]:
-    """The instructions a system message's existing block holds, oldest first.
-
-    Parsed rather than discarded: by the second reset the turns that produced the first
-    block are gone, so its text is the only copy of those instructions left. `_neutralise`
-    defangs quoted delimiters, so a real `</carried_forward>` can only be one we wrote.
-    """
+    """Re-parses a prior block, since its turns are gone; a real closing tag can only be one we wrote."""
     items: list[str] = []
     for body in _BLOCK.findall(text):
         current: Optional[list[str]] = None
@@ -433,27 +311,11 @@ def _recap(
     max_tokens: int,
     max_items: int,
     carried: int = 0,
+    estimate_message: Callable[[dict], int] = estimate_message_tokens,
 ) -> list[str]:
-    """Re-apply the caps to a merged list. Newest-first selection, oldest-first render.
-
-    Repeats collapse to their newest copy: an instruction can be carried, evicted and
-    re-selected, and newest wins, which is the order the walk already runs in.
-
-    `carried` is how many of the leading entries arrived as one already-rendered block, so
-    this walk owes them the same rule the fresh walk owes the opening pair. Without it the
-    merge re-created the exact output the pair exists to prevent, one compaction later: a
-    block holding "Build Flappy Bird" and its "actually build Tetris" correction, merged
-    with the increments evicted since, spends the budget newest-first, skips the long
-    correction and then still affords the short opening, so the block tells the model to
-    build the game the user cancelled and to apply every later increment to it.
-
-    A COUNT rather than a pair, because which two bullets were the pair does not survive
-    the render: the block is ordered by each item's newest copy, so the successor of a
-    restated correction sits behind the turns that came between. The block is held whole
-    or its first bullet is dropped, which needs no bullet to be identified. See `_pick`.
-    """
+    """Re-caps a merged list; the leading carried block is held whole or loses its first bullet."""
     return _pick(
-        [(item, estimate_message_tokens({"role": "user", "content": item})) for item in items],
+        [(item, estimate_message({"role": "user", "content": item})) for item in items],
         max_tokens = max_tokens,
         max_items = max_items,
         reserve_leading = carried,
@@ -461,15 +323,7 @@ def _recap(
 
 
 def _without_block(messages: list[dict]) -> list[dict]:
-    """``messages`` with any block Unsloth rendered removed from the system turn.
-
-    The no-X fallback drops the block and re-measures before refusing. Handing it
-    `fitted` alone did not drop anything when the INCOMING system message already carried
-    a block, which is the ordinary case in a tool loop: an earlier iteration appended one
-    and the refit sees it again. The recount then still included X, so a request whose
-    base system prompt plus newest turn fits comfortably was refused, or pushed back to
-    rolling. Measured at a 160-token target: 381 counted where 59 was due.
-    """
+    """Removes any block already in the system turn, so a refit stops counting it."""
     out = list(messages)
     for index, message in enumerate(out):
         if message.get("role") in ("system", "developer"):
@@ -480,11 +334,7 @@ def _without_block(messages: list[dict]) -> list[dict]:
 
 
 def _append_to_system(messages: list[dict], block: str) -> list[dict]:
-    """Rewrite the leading system/developer message with the block appended.
-
-    A NEW dict, never a mutation: `_branch_boundary` counts by identity. It skips system
-    and developer roles, so replacing this one cannot disturb the boundary arithmetic.
-    """
+    """Builds a new system dict, never mutating: _branch_boundary counts messages by identity."""
     if not block:
         return messages
     out = list(messages)
@@ -498,6 +348,21 @@ def _append_to_system(messages: list[dict], block: str) -> list[dict]:
     return [{"role": "system", "content": block}, *out]
 
 
+def _live_turn_groups(messages: list[dict]) -> list[list[dict]]:
+    """The tool exchanges of the turn in progress, oldest first: the groups after the newest user
+    message, minus the last group, which `truncate_oldest_messages` always keeps."""
+    groups = group_turns(messages)
+    newest = next(
+        (
+            index
+            for index in range(len(groups) - 1, -1, -1)
+            if any(message.get("role") == "user" for message in groups[index])
+        ),
+        None,
+    )
+    return [] if newest is None else groups[newest + 1 : -1]
+
+
 def fit_checkpoint_context(
     messages: list[dict],
     *,
@@ -505,57 +370,37 @@ def fit_checkpoint_context(
     max_tokens: Optional[int],
     count_tokens: Callable[[list[dict]], int],
     protected_message_ids: Optional[set[int]] = None,
-    # Signature compatibility with `fit_rolling_context`, DELIBERATELY unused. Rolling
-    # spends the reserve by trimming further; after a reset there is nothing left to trim
-    # but X, and trading verbatim standing instructions for one recalled passage is the
-    # losing side. Instead, a reset with less than one chunk of headroom just skips the
-    # automatic recall; the turns are archived and `search_conversation` is offered next
-    # request.
+    # Unused: after a reset nothing is left to trim but X, and trading instructions for recall loses.
     reserve_tokens: int = 0,
     sticky_dropped: int = 0,
     keeps_boundary: bool = False,
     can_reset: bool = False,
     searchable: bool = True,
     estimate_message: Callable[[dict], int] = estimate_message_tokens,
-    # Signature compatibility with `fit_rolling_context`. A checkpoint reset already
-    # drops to the latest turn plus X; an extra bite of the window would only shrink
-    # the standing-instruction block, which is the half worth keeping.
+    # Spent only on the turn in progress a reset holds, so the next tool call does not reset and re-prefill it again.
     headroom_ratio: Optional[float] = None,
+    force_reset: bool = False,
+    sticky_manual: bool = False,
+    replay_only: bool = False,
+    on_evict: Optional[Callable[[], None]] = None,
 ) -> tuple[list[dict], Optional[dict[str, Any]]]:
-    """Fit a chat by resetting the epoch, keeping the newest turn and a carried-forward X.
-
-    Signature-compatible with ``fit_rolling_context`` so the call sites can choose a policy
-    without knowing which one they got.
-
-    ``can_reset`` and ``searchable`` may each be a callable, resolved only where they are
-    actually needed: establishing them means probing the store and the embedder, which is
-    wasted on the great majority of requests, since neither overflows nor renders a block.
-
-    ``can_reset`` is the caller's assertion that the dropped turns will be archived and the
-    search tool can be offered. False forbids STARTING a new epoch (an unsearchable reset is
-    data loss, not compaction) while still replaying one already in force, so a thread whose
-    archive disappears mid-conversation does not silently un-compact. `_fit_context` already
-    routes such requests to the rolling window; this is the second lock on that door.
-    """
+    """can_reset=False blocks new epochs (unsearchable reset loses data) but still replays one in force.
+    on_evict runs only when a new epoch drops turns, never for a replay."""
     if context_length <= 1:
         return messages, None
 
     prompt_target = prompt_budget(context_length, max_tokens)
     initial_tokens = count_tokens(list(messages))
-    if initial_tokens <= prompt_target and sticky_dropped <= 0:
+    if initial_tokens <= prompt_target and sticky_dropped <= 0 and not force_reset:
         return messages, None
 
     budget = min(MAX_TOKENS, max(0, int(prompt_target * MAX_FRACTION)))
 
     def _project(kept: list[dict]) -> tuple[list[dict], str]:
-        """`kept` plus the carried-forward block built from everything it dropped."""
         alive = {id(message) for message in kept}
         evicted = [message for message in messages if id(message) not in alive]
-        items = carried_forward_items(evicted, max_tokens = budget)
-        # A second reset in one request can arrive with a block already in the system turn.
-        # Merged and re-capped into ONE block: appending would cap each block separately,
-        # bounding a block instead of the (unevictable) system turn. Merged rather than
-        # dropped, since that text is now the only copy of those instructions.
+        items = carried_forward_items(evicted, max_tokens = budget, estimate_message = estimate_message)
+        # Merge into ONE block so the cap bounds the system turn; keep merged, not dropped: the only copy.
         prior = _block_items(
             "".join(
                 _text_of(message)
@@ -564,41 +409,25 @@ def fit_checkpoint_context(
             )
         )
         if prior:
-            # The pair rule travels with the merge: a plain newest-first re-cap could take
-            # the opening request and drop the correction to it. Which bullets were the
-            # pair is not recoverable from rendered text, so the block goes in as one unit.
+            # Re-cap could drop a correction; rendered text cannot re-pair, so keep it whole.
             items = _recap(
                 prior + items,
                 max_tokens = budget,
                 max_items = MAX_ITEMS,
                 carried = len(prior),
+                estimate_message = estimate_message,
             )
         if not items:
-            # Nothing to carry, so nothing to claim: do not pay for the probe. The old
-            # block still has to GO, though: `_append_to_system` returns early on an empty
-            # block, so a system turn that arrived carrying one kept it while the code
-            # believed X had been dropped. In a tool loop that is the ordinary case -- an
-            # earlier iteration appended a block and the refit sees it again -- and with
-            # a small budget the merged items are re-capped away, so the recount stayed
-            # over budget and the request was refused or pushed back to rolling even
-            # though the base system prompt plus the newest turn fits with room to spare.
+            # The old block must still go: `_append_to_system` returns early on an empty block.
             return _without_block(kept), ""
         text = render_checkpoint(items, searchable = _resolved(searchable))
         return _append_to_system(kept, text), text
 
-    # Phase one: replay the epoch already in force. Without it the client re-sending the
-    # whole transcript would trigger a fresh reset every request, evicting the epoch's own
-    # first turn -- a window of one turn, not an epoch.
-    #
-    # Gated on the prompt not already fitting, as the rolling replay is: a saved boundary
-    # describes the branch AND the window it was measured against. Grow the context
-    # mid-thread and the branch fits again, yet the boundary still rides on a live assistant
-    # turn. Measured without this gate, a 321-token branch under a 32,256-token budget lost
-    # eight messages and came back LARGER (432 tokens).
+    # Replay the epoch in force, only when the prompt does not already fit; else each resend resets.
     fitted = list(messages)
     dropped = 0
     is_new_epoch = False
-    if sticky_dropped > 0 and initial_tokens > prompt_target:
+    if sticky_dropped > 0 and (initial_tokens > prompt_target or sticky_manual) and not force_reset:
         candidate, replayed = truncate_oldest_messages(
             fitted,
             1.0,
@@ -610,49 +439,70 @@ def fit_checkpoint_context(
             fitted = candidate
             dropped = replayed
 
+    if replay_only:
+        projected, block = _project(fitted) if dropped else (messages, "")
+        current_tokens = count_tokens(projected) if dropped else initial_tokens
+        return projected, {
+            "dropped_messages": dropped,
+            "prompt_tokens_before": initial_tokens,
+            "prompt_tokens_after": current_tokens,
+            "context_length": context_length,
+            "fits": current_tokens <= prompt_target,
+            "checkpoint": True,
+            "checkpoint_started": False,
+            "carried_forward_chars": len(block),
+        }
+
     projected, block = _project(fitted)
     current_tokens = count_tokens(projected)
-    # What `current_tokens` prices, tracked separately because `projected` is rebound
-    # below on a path that does not re-count. The refusal reports the pair together.
+    # current_tokens is tracked apart: projected is rebound unrecounted; refusal reports both.
     measured = projected
 
-    # Phase two: the epoch is full, so start a new one. keep_ratio 0.0 takes every evictable
-    # group in one pass; the primitive itself protects system, developer, final and newest
-    # user groups.
-    if current_tokens > prompt_target and _resolved(can_reset):
-        candidate, reset_dropped = truncate_oldest_messages(
-            messages,
-            0.0,
-            protected_message_ids = protected_message_ids,
-            estimate_message = estimate_message,
+    # Full epoch: start anew; keep_ratio 0.0 evicts every evictable group, protecting system,
+    # developer, final and newest user groups; live turn goes oldest first until headroom is free.
+    if (current_tokens > prompt_target or force_reset) and _resolved(can_reset):
+        if on_evict is not None:
+            on_evict()
+        live = _live_turn_groups(messages)
+        ratio = clamp_compaction_headroom_ratio(headroom_ratio)
+        hold_target = prompt_target - int(
+            prompt_target * (_COMPACTION_HEADROOM_RATIO if ratio is None else ratio)
         )
-        if reset_dropped:
+        for released in range(len(live) + 1):
+            held = {id(message) for group in live[released:] for message in group}
+            candidate, reset_dropped = truncate_oldest_messages(
+                messages,
+                0.0,
+                protected_message_ids = (protected_message_ids or set()) | held,
+                estimate_message = estimate_message,
+            )
+            if not reset_dropped:
+                continue
             fitted = candidate
             dropped = reset_dropped
             is_new_epoch = True
             projected, block = _project(fitted)
             current_tokens = count_tokens(projected)
             measured = projected
+            if current_tokens <= hold_target:
+                break
 
     if dropped == 0 and current_tokens <= prompt_target:
         return messages, None
     if dropped == 0:
-        # Nothing evictable and still too big (one huge message, or a system prompt that
-        # leaves no room). Must fall through to the refusal below, since every consumer
-        # reads None as "no truncation happened, carry on".
+        # Must reach the refusal below: consumers read None as "no truncation".
         projected = list(messages)
 
     if current_tokens > prompt_target:
-        # One turn plus X still does not fit: drop X and re-measure before giving up, since
-        # X is a convenience and the user's actual message is not.
+        # One turn plus X still does not fit: drop X and re-measure before giving up, since X is a convenience and the
+        # user's actual message is not.
         if block:
             projected = _without_block(fitted)
             block = ""
             current_tokens = count_tokens(projected)
             measured = projected
     if current_tokens > prompt_target:
-        # Let the rolling fit retry from the originals; any projection made here would
-        # be discarded by `_fit_context`.
+        # let the rolling fit retry from the originals; any projection made here would be discarded by `_fit_context`
         from core.inference.context_window import turn_diagnosis  # noqa: PLC0415
         return messages, {
             "fits": False,
@@ -673,9 +523,10 @@ def fit_checkpoint_context(
         "prompt_tokens_after": current_tokens,
         "context_length": context_length,
         "fits": True,
-        # Lets the UI say "reset" rather than "trimmed", and lets the recall gate spot the
-        # FIRST turn of an epoch: the forced retrieval fires only there.
+        # Measured turns only, so not hedged (Gemma tool results count by difference); no default role, since an unnameable one gets generic advice
         "checkpoint": True,
         "checkpoint_started": is_new_epoch,
         "carried_forward_chars": len(block),
+        # Explicit on a new epoch: the client merges a reply's fits, and a stale True would outlive it.
+        **({"manual": force_reset} if is_new_epoch else {"manual": True} if sticky_manual else {}),
     }
