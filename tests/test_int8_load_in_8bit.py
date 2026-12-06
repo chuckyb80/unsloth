@@ -186,7 +186,7 @@ def test_false_and_fp8_untouched(wrapped, int8_gpu):
         ((9, 0), None, False),  # unprobed
         ((8, 9), None, True),
         ((8, 0), None, True),
-        ((7, 5), None, False),  # refused
+        ((7, 5), None, True),
         ((12, 0), "6.4", False),
     ],
 )
@@ -196,6 +196,10 @@ def test_device_rule(monkeypatch, capability, hip, ok):
     monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
     monkeypatch.setattr(torch.cuda, "get_device_capability", lambda device = None: capability)
     monkeypatch.setattr(torch.version, "hip", hip)
+    if hip is None:  # Also drop the ROCm version tag: is_rocm_torch falls back to it.
+        monkeypatch.setattr(
+            torch.version, "__version__", str(torch.version.__version__).split("+")[0] + "+cu128"
+        )
     monkeypatch.setattr(IL, "int8_lora_supported", lambda device: None)
     assert (oq._int8_auto_device_reason() is None) is ok
 
@@ -206,6 +210,9 @@ def test_device_rule_reads_the_recipe_gate(monkeypatch):
 
     monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
     monkeypatch.setattr(torch.version, "hip", None)
+    monkeypatch.setattr(
+        torch.version, "__version__", str(torch.version.__version__).split("+")[0] + "+cu128"
+    )
     monkeypatch.setattr(IL, "int8_lora_supported", lambda device: None)
     gates = P.get_recipe("int8_lora_rotated").gates
     monkeypatch.setitem(gates, "sm90", P.Gate("explicit", evidence = "test"))
@@ -437,7 +444,7 @@ REFUSE = (False, True, False, None)  # load_in_8bit = True reaches the loader's 
 @pytest.mark.parametrize(
     "capability, want",
     [
-        ((7, 5), REFUSE),  # no fp8, int8 refused
+        ((7, 5), INT8),
         ((8, 0), INT8),  # int8 gate explicit (#20112), no fp8 hardware
         ((8, 9), INT8),  # on-the-fly load_in_fp8 needs 9.0+; the int8 gate is explicit
         ((9, 0), FP8),  # int8 unprobed
